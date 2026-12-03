@@ -29,7 +29,7 @@ function setup(canvas){
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.background = C.daySky.clone();
   const cam = new THREE.PerspectiveCamera(32, 1, .1, 100);
-  cam.position.set(0, 5.8, 14); cam.lookAt(0, .9, 0);
+  cam.position.set(0, 4.8, 11.2); cam.lookAt(0, 1, -.4);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a60, .6); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 2); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -7, right: 7, top: 7, bottom: -7, near: .5, far: 40});
