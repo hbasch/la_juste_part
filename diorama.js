@@ -83,6 +83,7 @@ const L = setup(document.getElementById('c3l'));
 
 // ---------- la maison et l'usine ----------
 const T = setup(document.getElementById('c3t'));
+T.shift = -.6; // sur écran étroit, on décale vers la maison pour ne pas la couper
 {
   const s = T.scene;
   box(s, 11, .5, 6, P.grey, 0, -.25, 1.2);
@@ -178,7 +179,8 @@ function size(V){
   const pr = V.r.getPixelRatio();
   if(V.canvas.width !== Math.round(w * pr) || V.canvas.height !== Math.round(h * pr)){
     V.r.setSize(w, h, false); V.cam.aspect = w / h;
-    V.cam.fov = w / h < 1 ? 46 : 34; V.cam.updateProjectionMatrix();
+    V.cam.fov = w / h < 1 ? 46 : 34;
+    const sx = w / h < 1.3 ? (V.shift || 0) : 0; V.cam.position.x = sx; V.cam.lookAt(sx, 1, -.4); V.cam.updateProjectionMatrix();
   }
 }
 
