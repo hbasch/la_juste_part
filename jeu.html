@@ -160,8 +160,8 @@ function run(){
     const k = ITEMS[Math.floor(Math.random() * ITEMS.length)], el = document.createElement('div');
     el.className = 'item'; el.innerHTML = `<svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true">${ICON[k[2]]}</svg>`;
     const it = {k, el, x: -80}; el.style.left = '-80px'; belt.append(el); S.items.push(it);
-    el.addEventListener('pointerdown', e => { if(it.done) return; it.drag = true; it.dx = e.clientX - it.x; it.from = it.x; el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { if(!it.drag) return; it.x = e.clientX - it.dx; el.style.left = it.x + 'px'; const [a, z] = zone(); if(!it.done && it.from + 37 < a && it.x + 37 > z) scanIt(it); });
+    el.addEventListener('pointerdown', e => { if(it.done) return; it.drag = true; it.dx = e.clientX - it.x; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if(!it.drag || it.done) return; it.x = e.clientX - it.dx; el.style.left = it.x + 'px'; });
     el.addEventListener('pointerup', () => { it.drag = false; });
   };
   S.key = e => { if(e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); const [a] = zone(), it = S.items.find(i => !i.done && i.x + 37 < a); if(it){ it.x = a + 50; it.el.style.left = it.x + 'px'; scanIt(it); } };
@@ -170,9 +170,13 @@ function run(){
     const p = Math.min(1, (t - S.t0) / 1000 / DAYS), clk = 8 + p * 10, dt = Math.min(.05, (t - S.last2) / 1000); S.last2 = t;
     $('clock').textContent = `${String(Math.floor(clk)).padStart(2, '0')}:${String(Math.floor(clk % 1 * 60)).padStart(2, '0')}`;
     if(t > S.spawnAt){ spawn(); S.spawnAt = t + 1150 - p * 420; }
-    const sp = 60 + p * 90, bw = belt.clientWidth;
-    S.items.forEach(it => { if(it.done || it.drag) return; it.x += sp * dt; it.el.style.left = it.x + 'px';
-      if(it.x > bw){ it.done = true; it.el.remove(); S.missed++; print(mine, '** ARTICLE NON SCANNE **', 'fade'); say('Article oublié !'); } });
+    const sp = 60 + p * 90, bw = belt.clientWidth, [a, z] = zone();
+    S.items.forEach(it => {
+      if(it.done) return;
+      if(it.drag){ if(it.x + 74 > a && it.x < z) scanIt(it); return; }
+      it.x += sp * dt; it.el.style.left = it.x + 'px';
+      if(it.x > bw){ it.done = true; it.el.remove(); S.missed++; print(mine, '** ARTICLE NON SCANNE **', 'fade'); say('Article oublié !'); }
+    });
     if(t - S.lastScan > 3000 && t - (S.lb || 0) > 3500){ S.lb = t; say('On accélère en caisse 3 !'); }
     if(p >= 1){ document.removeEventListener('keydown', S.key); belt.classList.remove('run'); hisSpeed = 0; return after1(); }
     requestAnimationFrame(loop);
