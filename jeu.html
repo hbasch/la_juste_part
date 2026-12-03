@@ -66,7 +66,7 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .pop{position:absolute;left:50%;top:2px;transform:translateX(-50%);font:30px VT323,monospace;color:#fff;text-shadow:0 0 6px #ff1f3d;pointer-events:none;opacity:0;transition:opacity .15s}.pop.on{opacity:1}
 .boss{position:absolute;right:6px;top:6px;max-width:64%;background:var(--paper);border:2px solid var(--ink);padding:3px 8px;font-size:13px;font-weight:800;opacity:0;transition:opacity .25s;z-index:3}.boss.on{opacity:1}
 .paper{width:300px;align-self:center;box-shadow:0 6px 16px rgba(0,0,0,.18)}
-.paper .rc{padding:14px 12px 16px;font-size:var(--fs2);white-space:pre-wrap}
+.paper .rc{padding:14px 12px 16px;font-size:var(--fs2);white-space:pre;overflow:hidden}
 .tear{height:9px;background:linear-gradient(-45deg,transparent 6px,var(--paper) 0) 0 0/12px 9px,linear-gradient(45deg,transparent 6px,var(--paper) 0) 0 0/12px 9px}
 .tear.b{transform:rotate(180deg)}
 .btn{display:block;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:0;background:var(--ink);color:#fff;font:800 17px Archivo,system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;line-height:48px;padding:0 12px;box-shadow:3px 3px 0 #8a8478}
@@ -110,7 +110,7 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
       <text class="zz" x="86" y="108">z</text><text class="zz" x="94" y="99">z</text><text class="zz" x="102" y="90">Z</text>
     </svg>
     <div class="col">
-      <p class="lab"><b>Lui</b><span>1re fortune de France</span><em class="tot" id="hg">+0 €</em></p>
+      <p class="lab"><b>Lui</b><span>1re fortune</span><em class="tot" id="hg">+0 €</em></p>
       <div class="strip"><div class="rc" id="his"></div></div>
     </div>
   </section>
@@ -156,7 +156,7 @@ const app = document.querySelector('.app');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const eu = n => n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const nf = (n, d = 0) => new Intl.NumberFormat('fr-FR', {maximumFractionDigits: d}).format(n).replace(/[  ]/g, ' ');
-const nb = s => String(s).replace(/ ([:;?!%»€])/g, ' $1').replace(/(\d) (milliards?|millions?|€|heures?|h)\b/g, '$1 $2').replace(/« /g, '« ');
+const nb = s => String(s).replace(/ ([:;?!%»€])/g, ' $1').replace(/(\d) (milliards?|millions?|€|heures?|h)\b/g, '$1 $2').replace(/« /g, '« ').replace(/(\d) (\d{3})/g, '$1\u00a0$2');
 const pad = (l, r, w = W) => { l = String(l); r = String(r); return l + ' '.repeat(Math.max(1, w - l.length - r.length)) + r; };
 const ctr = (s, w = W) => ' '.repeat(Math.max(0, Math.floor((w - s.length) / 2))) + s;
 const line = (c = '-', w = W) => c.repeat(w);
@@ -170,11 +170,11 @@ const set = html => { $('panel').innerHTML = html; };
 const fit = () => {
   const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:100px VT323,monospace'; m.textContent = 'M'.repeat(10);
   document.body.append(m); const r = m.getBoundingClientRect().width / 1000; m.remove();
-  const sw = $('his').parentElement.clientWidth - 16;
+  const sw = $('his').parentElement.clientWidth - 20;
   document.documentElement.style.setProperty('--fs', (sw / (W * r)).toFixed(2) + 'px');
-  document.documentElement.style.setProperty('--fs2', (276 / (WP * r)).toFixed(2) + 'px');
+  document.documentElement.style.setProperty('--fs2', (268 / (WP * r)).toFixed(2) + 'px');
 };
-fit(); if(document.fonts) document.fonts.ready.then(fit); addEventListener('resize', fit);
+fit(); if(document.fonts){ document.fonts.load('100px VT323').then(fit, () => {}); document.fonts.ready.then(fit); } addEventListener('resize', fit);
 
 // l'horaire d'une journée au SMIC
 const kind = h => (h < 7 || h >= 23) ? 'sleep' : (h >= 9 && h < 17) ? (h === 12 ? 'lunch' : 'work') : 'home';
@@ -196,7 +196,7 @@ for(let i = 0; i < 24; i++){ cl.append(document.createElement('i')); ct.append(d
 [ctr('RELEVE DE FORTUNE'), ctr('1RE FORTUNE DE FRANCE'), ctr('121,2 MILLIARDS D\'EUROS'), line('='), pad('RENDEMENT MOYEN', '7,5 %/AN'), line()].forEach(t => print(his, t));
 [ctr('CARTE DE POINTAGE'), ctr('OPERATEUR, AU SMIC'), ctr('9,50 EUR NET DE L\'HEURE'), line('='), pad('JOUR 1', ''), line()].forEach(t => print(mine, t));
 
-const showClock = x => { const h = Math.floor(x), m = Math.floor((x % 1) * 60); $('clk').textContent = `${p2(h % 24)}:${p2(m)}`; $('ckl').textContent = (h >= 24 ? 'Le lendemain · ' : '') + label(h % 24); };
+const showClock = x => { const h = Math.floor(x), m = Math.floor((x % 1) * 60); $('clk').textContent = `${p2(h % 24)}:${p2(m)}`; $('ckl').textContent = h >= 24 ? 'Le lendemain' : label(h); };
 const setScene = h => {
   const hh = h % 24, k = kind(hh);
   app.classList.toggle('night', hh < 7 || hh >= 21);
@@ -327,7 +327,7 @@ function pari(){
 // ---------- une loi ----------
 function loi(){
   set(`<p class="cap">Une loi<small>${nb('L\'impôt plancher : toute fortune de plus de 100 millions d\'euros paie au moins 2 % par an, impôts déjà payés déduits. Environ 1 800 foyers concernés. Pour toi, rien ne change. Appuie sur la touche.')}</small></p>
-  <div class="keys" aria-label="Caisse enregistreuse">${['7','8','9','×','4','5','6','−','1','2','3','+'].map(k => `<button class="key" type="button" disabled tabindex="-1">${k}</button>`).join('')}<button class="key big2" id="k2" type="button">IMPOT PLANCHER 2 %</button></div>`);
+  <div class="keys" aria-label="Caisse enregistreuse">${['7','8','9','×','4','5','6','−','1','2','3','+'].map(k => `<button class="key" type="button" disabled tabindex="-1">${k}</button>`).join('')}<button class="key big2" id="k2" type="button">LOI IMPÔT PLANCHER</button></div>`);
   $('k2').onclick = () => {
     $('k2').disabled = true; beep();
     print(his, line('*')); print(his, 'IMPOT PLANCHER 2 %', 'red'); print(his, pad('', '-2 424 000 000 EUR'), 'red'); print(his, line('*'));
