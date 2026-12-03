@@ -34,8 +34,8 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .row{display:grid;grid-template-columns:38% 1fr;height:150px;border-bottom:2px solid var(--ink)}
 .scw{position:relative;border-right:2px solid var(--ink);overflow:hidden;background:#efe6d0}
 .c3{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glow{position:absolute;z-index:1;left:var(--wx,50%);top:var(--wy,30%);width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle,#ffe08a 0 28%,rgba(255,196,80,.55) 42%,transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .5s;pointer-events:none}.lit .glow{opacity:1}
 .tint{position:absolute;inset:0;background:var(--tint,#efe6d0);mix-blend-mode:multiply}
-.dots{position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.4) .6px,transparent 1.2px) 0 0/3px 3px;mix-blend-mode:multiply;opacity:.45}
 .where{position:absolute;left:0;bottom:0;z-index:2;background:var(--ink);color:var(--paper);font:800 10px/1.4 Archivo,sans-serif;padding:2px 6px;text-transform:uppercase;letter-spacing:.04em}
 .zzh{position:absolute;z-index:2;right:14%;top:22%;font:800 15px/1 Archivo,sans-serif;color:#fff;opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .zzh i{font-style:normal;position:relative;top:-6px}.zzh b{position:relative;top:-13px;font-size:18px}
@@ -114,7 +114,7 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
   </header>
 
   <section class="row lui" aria-label="Lui">
-    <div class="scw" id="luisc"><canvas class="c3" id="c3l" aria-hidden="true"></canvas><i class="tint"></i><i class="dots"></i><span class="where">Sa plage</span><span class="zzh" aria-hidden="true">z <i>z</i> <b>Z</b></span></div>
+    <div class="scw" id="luisc"><canvas class="c3" id="c3l" aria-hidden="true"></canvas><i class="tint"></i><span class="where">Sa plage</span><span class="zzh" aria-hidden="true">z <i>z</i> <b>Z</b></span></div>
     <div class="col">
       <p class="lab"><b>Lui</b><span>1re fortune</span><em class="tot" id="hg">+0 €</em></p>
       <div class="strip"><div class="rc" id="his"></div></div>
@@ -122,7 +122,7 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
   </section>
 
   <section class="row toi" aria-label="Toi">
-    <div class="scw" id="toisc" data-s="sleep"><canvas class="c3" id="c3t" aria-hidden="true"></canvas><i class="tint"></i><i class="dots"></i><span class="where" id="toiw">Chez toi</span><span class="zzh" aria-hidden="true">z <i>z</i> <b>Z</b></span></div>
+    <div class="scw" id="toisc" data-s="sleep"><canvas class="c3" id="c3t" aria-hidden="true"></canvas><i class="tint"></i><i class="glow"></i><span class="where" id="toiw">Chez toi</span><span class="zzh" aria-hidden="true">z <i>z</i> <b>Z</b></span></div>
     <div class="col">
       <p class="lab"><b>Toi</b><span>payé au SMIC</span><em class="tot" id="pay">0,00 €</em></p>
       <div class="strip"><div class="rc" id="mine"></div></div>

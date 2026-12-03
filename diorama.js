@@ -178,7 +178,7 @@ function size(V){
   const pr = V.r.getPixelRatio();
   if(V.canvas.width !== Math.round(w * pr) || V.canvas.height !== Math.round(h * pr)){
     V.r.setSize(w, h, false); V.cam.aspect = w / h;
-    V.cam.fov = w / h < 1 ? 40 : 32; V.cam.updateProjectionMatrix();
+    V.cam.fov = w / h < 1 ? 46 : 34; V.cam.updateProjectionMatrix();
   }
 }
 
@@ -206,6 +206,10 @@ function loop(t){
   const home = state.toi === 'home', dark = day < .5, working = state.toi === 'work';
   T.lamp.intensity = home && dark ? 4 : 0;
   T.win.material.emissive.copy(home && dark ? WARM : OFF);
+  // la fenêtre allumée : un halo en CSS au-dessus de la teinte de nuit, placé là où la fenêtre apparaît à l'écran
+  const lit = home && dark, sc = document.getElementById('toisc');
+  sc.classList.toggle('lit', lit);
+  if(lit){ const v = T.win.getWorldPosition(new THREE.Vector3()).project(T.cam); sc.style.setProperty('--wx', ((v.x + 1) / 2 * 100).toFixed(1) + '%'); sc.style.setProperty('--wy', ((1 - v.y) / 2 * 100).toFixed(1) + '%'); }
   T.flamp.intensity = working ? 3 : 0;
   T.fwins.forEach(w => w.material.emissive.copy(working && dark ? WARM : OFF));
   T.laser.visible = state.belt;
