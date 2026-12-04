@@ -20,10 +20,11 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 @media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 380px;height:100vh;min-height:0}}
 .stage{position:relative;height:46vh;min-height:300px;background:#efe6d0;border-bottom:2px solid var(--ink);overflow:hidden}
 @media(min-width:900px){.stage{height:auto;border-bottom:0;border-right:2px solid var(--ink)}}
-@media(max-width:899px){.stage{height:52vh}.note{font-size:12.5px;padding:6px 8px;left:6px;right:6px;bottom:6px}}
+@media(max-width:899px){.stage{height:44vh;min-height:260px}.row1{font-size:10px;gap:6px}.note{font-size:12.5px;padding:6px 8px;left:6px;right:6px;bottom:6px}}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:0;right:0;top:0;background:rgba(28,29,32,.92);color:var(--paper);padding:8px 12px 10px;display:grid;gap:4px}
-.row1{display:flex;justify-content:space-between;gap:10px;font:800 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9c5bb}
+.row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9c5bb}
+#wk{white-space:nowrap}
 .fort{font:clamp(30px,6.4vw,60px)/.95 VT323,monospace;color:#fff;white-space:nowrap}
 .fort.down{color:#7dff8a}.fort.up{color:#ff5a4f}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -43,9 +44,9 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .it .sm{font-size:10.5px;color:#555;line-height:1.2}
 .it .n{position:absolute;right:6px;top:1px;font:15px/1.1 VT323,monospace;color:#fff}
 @media(min-width:900px){.it{min-height:92px}.it .nm{font-size:14px}.it .pr{font-size:28px}.it .sm{font-size:12px}}
-.tick{display:none;background:var(--paper);margin:0 10px 10px;box-shadow:0 4px 12px rgba(0,0,0,.15);flex:1;min-height:140px;overflow:hidden;flex-direction:column;justify-content:flex-end}
+.tick{display:none;background:var(--paper);margin:0 10px 10px;box-shadow:0 4px 12px rgba(0,0,0,.15);flex:1;min-height:140px;overflow-y:auto;flex-direction:column}
 @media(min-width:900px){.tick{display:flex}}
-.rc{font:17px/1.05 VT323,monospace;white-space:pre;padding:8px 10px;color:#2a2a2a;overflow:hidden}
+.rc{font:17px/1.05 VT323,monospace;white-space:pre;padding:8px 10px;color:#2a2a2a;flex-shrink:0;margin-top:auto}
 .rc .red{color:var(--red)}.rc .blue{color:var(--blue)}.rc .fade{opacity:.55}
 .ov[hidden]{display:none}
 .ov{position:fixed;inset:0;z-index:20;background:rgba(28,29,32,.72);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -59,11 +60,11 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .btn.alt{background:var(--paper);color:var(--ink)}
 .btn:focus-visible,.it:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .small{font-size:12px;color:#555}
-.score{background:var(--ink);color:var(--paper);padding:12px;text-align:center}
+.score{background:var(--ink);color:var(--paper);padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px}
 .score b{display:block;font:56px/1 VT323,monospace;color:#7dff8a}
 .score b.bad{color:#ff5a4f}
-.score span{font:800 12px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.08em}
-.score em{display:block;font-style:normal;font-weight:800;font-size:18px;margin-top:4px;color:#ffd23f}
+.score span{display:block;font:800 12px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.score em{display:block;font-style:normal;font-weight:800;font-size:18px;color:#ffd23f}
 .copybox{width:100%;min-height:90px;font:14px system-ui,sans-serif;border:2px solid var(--ink);padding:8px}
 details{font-size:13px}summary{cursor:pointer;font-weight:800}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
@@ -110,13 +111,13 @@ const ITEMS = [
   {id: 'journal', n: 'Journal national', p: 200e6, k: 'p', r: 0},
   {id: 'ile', n: 'Île privée', p: 30e6, k: 'p', r: .03}
 ];
-const Q = new URLSearchParams(location.search), DEFI = Q.has('defi') ? parseFloat(Q.get('defi')) : null;
+const Q = new URLSearchParams(location.search), DEFI = Q.has('defi') ? parseFloat(Q.get('defi').replace(',', '.')) : null;
 const best = { get(){ try{ return parseFloat(localStorage.getItem('ljp-defi-best')); }catch(e){ return NaN; } }, set(v){ try{ localStorage.setItem('ljp-defi-best', v); }catch(e){} } };
-const mdS = v => (v >= 0 ? '' : '+') + Math.abs(v).toLocaleString('fr-FR', {maximumFractionDigits: 2}).replace(/[\u202f\u00a0]/g, ' ') + ' Md€';
+const fmtSc = v => { if(Math.abs(v) < .005) return '0 Md€'; return (v > 0 ? '−' : '+') + Math.abs(v).toLocaleString('fr-FR', {maximumFractionDigits: 2}).replace(/[\u202f\u00a0]/g, ' ') + ' Md€'; };
 const RANK = v => v < 0 ? 'Rentier : tu t\'es enrichi' : v < 1 ? 'Petit joueur' : v < 3 ? 'Flambeur' : v < 6 ? 'Panier percé' : 'Légende de la dépense';
 const S = {round: 1, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, lt: 0, taughtP: false, ac: null, wk: -1};
 const V = (fn, ...a) => { try{ if(window.V3 && window.V3[fn]) window.V3[fn](...a); }catch(e){} };
-const print = (t, c) => { const d = document.createElement('div'); d.textContent = t; if(c) d.className = c; $('rc').append(d); while($('rc').children.length > 40) $('rc').firstChild.remove(); };
+const print = (t, c) => { const d = document.createElement('div'); d.textContent = t; if(c) d.className = c; $('rc').append(d); while($('rc').children.length > 40) $('rc').firstChild.remove(); const p = $('rc').parentElement; if(p) p.scrollTop = p.scrollHeight; };
 const tone = (f, d, at = 0) => { try{ S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = S.ac.createOscillator(), g = S.ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .035; o.connect(g); g.connect(S.ac.destination); o.start(S.ac.currentTime + at); o.stop(S.ac.currentTime + at + d); }catch(e){} };
 const kaching = () => { tone(1320, .06); tone(1760, .1, .06); };
 const say = html => { $('note').innerHTML = html; };
@@ -143,7 +144,7 @@ function buy(it, b){
     if(S.cnt.yacht === 3) say('Trois yachts. Ta pile repousse quand même : <b>+93 M€ par seconde</b>.');
   } else {
     S.placed += it.p; S.extra += it.p * (it.r - R);
-    print(pad(it.n.toUpperCase(), md(it.p)), 'blue'); print('  PLACEMENT : FORTUNE INCHANGEE', 'fade');
+    print(pad(it.n.toUpperCase(), md(it.p)), 'blue'); print('  PLACEMENT : FORTUNE INCHANGÉE', 'fade');
     if(!S.taughtP){ S.taughtP = true; say(`Raté : <b>${it.n.toLowerCase()}</b>, ce n'est pas une dépense, c'est un placement. L'argent change de forme, ta pile ne baisse pas. ${it.r ? `Et ça rapporte ${it.r * 100} % par an.` : 'Et ça donne de l\'influence.'}`); }
   }
 }
@@ -155,8 +156,8 @@ function loop(t){
     S.F += (S.F * R + S.extra) / YEAR * dt;
     if(S.round === 2 && !S.taxed && S.t >= YEAR - .6){
       S.taxed = true; S.F -= TAX; tone(220, .3); V('tax');
-      print('*'.repeat(W), 'red'); print(pad('IMPOT PLANCHER 2 %', '-' + md(TAX)), 'red'); print('*'.repeat(W), 'red');
-      say('<b>Impôt plancher : -2,42 milliards.</b>');
+      print('*'.repeat(W), 'red'); print(pad('IMPÔT PLANCHER 2 %', '-' + md(TAX)), 'red'); print('*'.repeat(W), 'red');
+      say('<b>Impôt plancher : −2,42 milliards.</b>');
     }
     const wk = Math.min(YEAR, Math.floor(S.t));
     if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `Semaine ${wk} / 52`; if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk}, RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
@@ -166,17 +167,19 @@ function loop(t){
   }
   V('fortune', S.F / F0);
   $('fort').textContent = nf(S.F) + ' €';
-  const d = S.F - F0; $('dl').innerHTML = `<span class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '-'}${nf(Math.abs(d))} €</span>`;
+  const d = S.F - F0, dr = Math.round(d);
+  $('dl').innerHTML = dr === 0 ? '0 €' : `<span class="${dr > 0 ? 'pos' : 'neg'}">${dr > 0 ? '+' : '−'}${nf(Math.abs(dr))} €</span>`;
   requestAnimationFrame(loop);
 }
 
 function start(round){
   Object.assign(S, {round, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, wk: -1, taughtP: false});
+  $('wk').textContent = 'Semaine 0 / 52'; $('bar').style.width = '0%'; $('fort').classList.remove('up', 'down');
   $('rc').innerHTML = ''; build(); V('reset');
-  print(' '.repeat(6) + 'RELEVE DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
+  print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
   say(round === 1 ? 'Ta pile de lingots grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
   $('ov').innerHTML = `<div class="card"><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
-    ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie</span><b class="${DEFI < 0 ? 'bad' : ''}">${DEFI >= 0 ? '-' : ''}${mdS(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
+    ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
     <p>${round === 1 ? 'Tu es la 1re fortune de France : 121,2 milliards d\'euros, qui rapportent tout seuls. Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. Achète autant que tu veux. Tu as 52 secondes : une seconde, une semaine.' : 'Même défi. Cette fois, l\'<b>impôt plancher</b> s\'applique : 2 % de ta fortune en fin d\'année, soit 2,42 milliards.'}</p>
     <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer l\'année' : 'Commencer l\'année avec la loi'}</button></div>`;
   $('ov').hidden = false;
@@ -185,29 +188,31 @@ function start(round){
 
 function end(){
   const d = S.F - F0, richer = d > 0, ys = S.cnt.yacht || 0, need = Math.ceil(F0 * R / 400e6);
+  const ysTxt = ys === 1 ? '1 superyacht' : `${ys} superyachts`;
   const lines = [
-    ' '.repeat(9) + 'BILAN DE L\'ANNEE', '='.repeat(W),
+    ' '.repeat(7) + 'BILAN DE L\'ANNÉE', '='.repeat(W),
     pad('ACHATS', String(S.n)),
-    pad('DEPENSE', md(S.spent)),
+    pad('DÉPENSÉ', md(S.spent)),
     pad(' SOIT', ans(S.spent)),
-    pad('PLACE (TOUJOURS A TOI)', md(S.placed)),
-    S.round === 2 ? pad('IMPOT PLANCHER', '-' + md(TAX)) : null,
+    pad('PLACÉ (TOUJOURS À TOI)', md(S.placed)),
+    S.round === 2 ? pad('IMPÔT PLANCHER', '-' + md(TAX)) : null,
     '-'.repeat(W),
     pad('FORTUNE AU 31/12', md(S.F)),
-    pad(richer ? 'PLUS RICHE QU\'EN JANVIER' : 'MOINS RICHE', (richer ? '+' : '-') + md(d))
+    pad(richer ? 'PLUS RICHE' : 'MOINS RICHE', (richer ? '+' : '-') + md(d))
   ].filter(Boolean);
   let verdict;
   if(S.round === 1) verdict = richer
     ? `Tu as dépensé ${md(S.spent)}, ${ans(S.spent)}. Et tu finis l'année <b>plus riche de ${md(d)}</b>. Pour seulement ne pas t'enrichir, il faudrait t'offrir <b>${need} superyachts par an</b>.`
-    : `Tu passes sous ton niveau de janvier, de ${md(d)}. Mais il t'a fallu ${ys} superyachts et ${S.n} achats en un an. Pour seulement ne pas t'enrichir, il en faut <b>${need} par an</b>. Personne ne vit comme ça : en vrai, ces fortunes grossissent.`;
+    : `Tu passes sous ton niveau de janvier, de ${md(d)}. Mais il t'a fallu ${ysTxt} et ${S.n} achats en un an. Pour seulement ne pas t'enrichir, il en faut <b>${need} par an</b>. Personne ne vit comme ça : en vrai, ces fortunes grossissent.`;
   else verdict = `Avec l'impôt plancher, tu as payé ${md(TAX)}, et ta fortune est de ${md(S.F)} au 31 décembre. Pour toi, ça ne change presque rien. Pour le pays, c'est 5 à 20 milliards par an : des écoles, des hôpitaux, des trains.`;
   const sc = (F0 - S.F) / 1e9, prev = best.get(), rec = S.round === 1 && (!isFinite(prev) || sc > prev);
   if(rec) best.set(sc);
-  const beat = S.round === 1 && DEFI !== null && isFinite(DEFI) ? (sc > DEFI ? 'Défi relevé : tu as fait mieux.' : 'Défi perdu : ton ami a fait mieux.') : '';
-  S.share = `Défi : je suis la 1re fortune de France et j'ai essayé de dépenser ma fortune en un an. Score : ${sc >= 0 ? '-' : ''}${mdS(sc)} (${RANK(sc)}). Malgré ${S.cnt.yacht || 0} yachts. Tu fais mieux ? `;
-  S.url = location.origin + location.pathname + '?defi=' + sc.toFixed(2);
+  const beat = S.round === 1 && DEFI !== null && isFinite(DEFI) ? (Math.abs(sc - DEFI) < .005 ? 'Égalité parfaite.' : sc > DEFI ? 'Défi relevé : tu as fait mieux.' : 'Défi perdu : ton ami a fait mieux.') : '';
+  const recTxt = rec ? (isFinite(prev) ? 'Nouveau record !' : 'Ton premier record') : isFinite(prev) ? `Ton record : ${fmtSc(prev)}` : '';
+  S.share = `Défi : je suis la 1re fortune de France et j'ai essayé de dépenser ma fortune en un an. Score : ${fmtSc(sc)} (${RANK(sc)}). ${ys ? `Malgré ${ysTxt}. ` : ''}Tu fais mieux ? `;
+  S.url = new URL('?defi=' + sc.toFixed(2), location.href).href;
   $('ov').innerHTML = `<div class="card"><h1>${richer ? 'Raté.' : 'Réussi… à quel prix.'}</h1>
-    ${S.round === 1 ? `<div class="score"><span>Ton score : fortune descendue de</span><b class="${sc < 0 ? 'bad' : ''}">${sc >= 0 ? '-' : ''}${mdS(sc)}</b><em>${RANK(sc)}</em>${beat ? `<span>${beat}</span>` : ''}${rec ? '<span>Ton record</span>' : isFinite(prev) ? `<span>Ton record : ${prev >= 0 ? '-' : ''}${mdS(prev)}</span>` : ''}</div>` : ''}
+    ${S.round === 1 ? `<div class="score"><span>Ton score · variation en un an</span><b class="${sc < 0 ? 'bad' : ''}">${fmtSc(sc)}</b><em>${RANK(sc)}</em>${beat ? `<span>${beat}</span>` : ''}${recTxt ? `<span>${recTxt}</span>` : ''}</div>` : ''}
     <div class="paper"><div class="rc">${lines.map(l => `<div>${l.replace(/[&<>]/g, '')}</div>`).join('')}</div></div>
     <p>${verdict}</p>
     ${S.round === 1 ? '<button class="btn red" id="sh" type="button">Défier un ami</button><button class="btn" id="r2" type="button">Et avec l\'impôt plancher ?</button>' : '<a class="btn red" href="https://parismanifesto.world/#signer" target="_blank" rel="noopener">Signer le manifeste</a>'}
@@ -217,7 +222,11 @@ function end(){
   $('ov').hidden = false;
   if($('r2')) $('r2').onclick = () => start(2);
   if($('sh')) $('sh').onclick = async e => { const b = e.currentTarget, txt = S.share + S.url;
-    try{ if(navigator.share){ await navigator.share({title: 'Qui arrivera à dépenser ?', text: S.share, url: S.url}); return; } await navigator.clipboard.writeText(txt); b.textContent = 'Lien copié : colle-le à un ami'; }
+    if(navigator.share && matchMedia('(pointer:coarse)').matches){
+      try{ await navigator.share({title: 'Qui arrivera à dépenser ?', text: S.share, url: S.url}); return; }
+      catch(err){ if(err && err.name === 'AbortError') return; }
+    }
+    try{ await navigator.clipboard.writeText(txt); b.textContent = 'Lien copié : colle-le à un ami'; }
     catch(err){ const t = $('box'); t.hidden = false; t.value = txt; t.select(); } };
   $('r1').onclick = () => start(S.round);
 }

@@ -73,7 +73,7 @@ const MAKE = {
   ile(g){ cone(g, .9, .35, P.sand, 0, -.05, 0, 10); cyl(g, .04, .05, .8, P.ink, .1, .5, 0, 6); cone(g, .45, .2, P.green, .1, .95, 0, 6); }
 };
 const SLOTS = {
-  jet: [], heli: [], car: [], land: [[-.6, -2.4], [-.6, .3], [-.6, 3], [-7.2, -2.6], [-7.5, 2.8], [-2.2, 3.4], [-5.6, 3.6], [-9.2, .2], [-2, -3], [-9.2, -2.8], [-9.3, 3.7], [-.7, 4.9]]
+  jet: [], heli: [], car: [], land: [[-1.1, .6], [-1.1, 3.3], [-7.2, -2.6], [-7.5, 2.8], [-2.5, 3.6], [-5.6, 3.6], [-9.2, .2], [-2.2, -3.2], [-9.2, -2.8], [-9.3, 3.7], [-.9, 4.9], [-6.8, .4]]
 };
 for(let i = 0; i < 6; i++) SLOTS.jet.push([-9 + i * 1.6, -5.6]);
 for(let i = 0; i < 6; i++) SLOTS.heli.push([-8.8 + (i % 2) * 1.1, -1.2 + Math.floor(i / 2) * 1.1]);
@@ -83,7 +83,16 @@ const things = [], flyers = [], bursts = [];
 let used = {};
 function place(kind){
   const u = used[kind] = (used[kind] || 0) + 1;
-  if(kind === 'yacht' || kind === 'ile') return [2.6 + Math.random() * 7, (Math.random() - .5) * 12.5];
+  if(kind === 'yacht' || kind === 'ile'){
+    let best = [2.8 + Math.random() * 6.2, (Math.random() - .5) * 11.4], bestD = -1;
+    const sea = things.filter(t => t.userData.kind === 'yacht' || t.userData.kind === 'ile');
+    for(let k = 0; k < 12; k++){
+      const c = [2.8 + Math.random() * 6.2, (Math.random() - .5) * 11.4];
+      const d = sea.reduce((m, t) => Math.min(m, Math.hypot(t.position.x - c[0], t.position.z - c[1])), 99);
+      if(d > bestD){ bestD = d; best = c; if(d >= 1.8) break; }
+    }
+    return best;
+  }
   const list = SLOTS[kind] || SLOTS.land, key = SLOTS[kind] ? kind : 'land';
   const k = key === 'land' ? (used.__land = (used.__land || 0) + 1) : u;
   if(k <= list.length) return list[k - 1];
