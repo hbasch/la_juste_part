@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>Défi : qui arrivera à dépenser ? · La Juste Part</title>
 <meta name="description" content="Tu es la 1re fortune de France. Défi : finir l'année moins riche. Qui arrivera à dépenser ?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +30,7 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .fort{font:clamp(30px,6.4vw,60px)/.95 VT323,monospace;color:#fff;white-space:nowrap}
 .fort.down{color:#7dff8a}.fort.up{color:#ff5a4f}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.delta{font:20px/1 VT323,monospace}.pos{color:#ff5a4f}.neg{color:#7dff8a}
+.delta{font:20px/1 VT323,monospace;display:flex;flex-wrap:wrap;gap:4px 14px}.opp{color:#ffd23f}.code{font:44px/1 VT323,monospace;letter-spacing:.12em;text-align:center;background:var(--paper);border:2px solid var(--ink);padding:6px}.pos{color:#ff5a4f}.neg{color:#7dff8a}
 .timer{height:8px;background:#3a3c40;position:relative}.timer i{position:absolute;left:0;top:0;bottom:0;background:#ffd23f;width:0}
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;font:800 10px/1.25 Archivo,sans-serif;text-align:center;color:#7a7d84}
 .months b{font-weight:800;padding:1px 0;border-top:2px solid #3a3c40}
@@ -103,7 +102,7 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
     <div class="hud">
       <div class="row1"><span id="who">Ta fortune · 1re fortune de France</span><span class="cal"><span id="mo">JANVIER</span><span id="wk">Semaine 0 / 52</span></span></div>
       <div class="fort" id="fort">121 200 000 000 €</div>
-      <div class="delta">Depuis janvier : <span id="dl">0 €</span></div>
+      <div class="delta">Depuis janvier : <span id="dl">0 €</span><span id="opp" class="opp" hidden></span></div>
       <div class="timer"><i id="bar"></i></div>
       <div class="months" id="mos" aria-hidden="true"><b>JAN</b><b>FÉV</b><b>MAR</b><b>AVR</b><b>MAI</b><b>JUN</b><b>JUL</b><b>AOÛ</b><b>SEP</b><b>OCT</b><b>NOV</b><b>DÉC</b></div>
     </div>
@@ -205,6 +204,7 @@ function loop(t){
     }
     $('bar').style.width = Math.min(100, S.t / YEAR * 100) + '%';
     $('fort').classList.toggle('down', S.F < before - 1); $('fort').classList.toggle('up', S.F >= before - 1);
+    if(D.conn && S.round === 1 && t - (D.lt || 0) > 300){ D.lt = t; D.send({t: 'st', d: (curF.f - S.F) / 1e9}); }
     if(S.t >= YEAR){ S.run = false; end(); }
   }
   V('fortune', S.F / curF.f);
@@ -224,11 +224,11 @@ function start(round){
   print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
   say(round === 1 ? 'Ta pile d\'argent grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
   const picks = round === 1 ? `<div class="picks" id="picks">${FORTUNES.map(x => `<button type="button" class="pick${x.id === curF.id ? ' on' : ''}" data-id="${x.id}"><b>${x.rank}</b><span>${md(x.f)}</span><small>${x.sector}</small></button>`).join('')}</div>` : '';
-  $('ov').innerHTML = `<div class="card"><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
+  $('ov').innerHTML = `<div class="card"><a class="small" href="../" style="color:#14228f;font-weight:800">← La Juste Part · le jeu « Pendant ce temps »</a><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
     ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie (${curF.rank})</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
     ${picks}
     <p id="intro-p">${round === 1 ? `Choisis une grande fortune de France (ici <b>${md(F0)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. Tu as 52 secondes : une seconde, une semaine.` : `Même défi avec ${md(F0)}. Cette fois, l'<b>impôt plancher</b> s'applique : 2 % en fin d'année, soit ${md(TAX)}.`}</p>
-    <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer l\'année' : 'Commencer l\'année avec la loi'}</button></div>`;
+    <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer l\'année' : 'Commencer l\'année avec la loi'}</button>${round === 1 && !D.on ? '<button class="btn alt" id="duel" type="button">Duel en direct avec un ami</button>' : ''}</div>`;
   $('ov').hidden = false;
   if($('picks')) $('picks').onclick = e => {
     const b = e.target.closest('.pick'); if(!b) return;
@@ -238,8 +238,11 @@ function start(round){
     [...$('picks').children].forEach(c => c.classList.toggle('on', c === b));
     $('intro-p').innerHTML = `Choisis une grande fortune de France (ici <b>${md(curF.f)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. Tu as 52 secondes : une seconde, une semaine.`;
   };
-  $('go').onclick = () => { $('ov').hidden = true; S.run = true; S.lt = 0; tone(880, .08); };
+  $('go').onclick = () => { if(D.on){ if(!D.host) return; D.send({t: 'go', p: curF.id}); } launch(); };
+  if($('duel')) $('duel').onclick = hostDuel;
+  if(D.on && round === 1){ $('go').textContent = D.host ? 'Lancer le duel' : 'En attente de ton ami…'; $('go').disabled = !D.host || !D.conn; }
 }
+function launch(){ $('ov').hidden = true; S.run = true; S.lt = 0; tone(880, .08); }
 
 function end(){
   const F0 = curF.f, TAX = F0 * .02;
@@ -264,17 +267,18 @@ function end(){
   const sc = (F0 - S.F) / 1e9, prev = best.get(), rec = S.round === 1 && (!isFinite(prev) || sc > prev);
   if(S.round === 1) S.r1 = {F: S.F, d};
   if(rec) best.set(sc);
+  if(D.conn && S.round === 1){ D.me = sc; D.send({t: 'end', d: sc}); }
   const beat = S.round === 1 && DEFI !== null && isFinite(DEFI) ? (Math.abs(sc - DEFI) < .005 ? 'Égalité parfaite.' : sc > DEFI ? 'Défi relevé : tu as fait mieux.' : 'Défi perdu : ton ami a fait mieux.') : '';
   const recTxt = rec ? (isFinite(prev) ? 'Nouveau record !' : 'Ton premier record') : isFinite(prev) ? `Ton record : ${fmtSc(prev)}` : '';
   S.share = `Défi : avec la fortune de la ${curF.rank.toLowerCase()} (${md(F0)}), j'ai essayé de dépenser en un an. Score : ${fmtSc(sc)} (${RANK(sc)}). ${ys ? `Malgré ${ysTxt}. ` : ''}Tu fais mieux ? `;
   S.url = new URL(`?defi=${sc.toFixed(2)}&p=${curF.id}`, location.href).href;
   const cmpHtml = `<div class="cmp">
-    <div><span class="k">Sans impôt plancher</span><b class="v">${S.r1 ? md(S.r1.F) : md(S.F + TAX)}</b><span class="sub">Impôt plancher : 0 €</span></div>
+    <div><span class="k">Sans impôt plancher</span><b class="v">${md(S.F + TAX)}</b><span class="sub">Impôt plancher : 0 €</span></div>
     <div class="hi"><span class="k">Avec impôt plancher (2 %)</span><b class="v">${md(S.F)}</b><span class="sub">Payé : −${md(TAX)}</span></div>
     <div class="foot">Pour toi : il te reste ${md(S.F)} (−2 %)<small>Pour le pays : 5 à 20 Md€ par an</small></div>
   </div>`;
   $('ov').innerHTML = `<div class="card"><h1>${S.round === 2 ? 'Avec l\'impôt plancher.' : richer ? 'Raté.' : 'Réussi… à quel prix.'}</h1>
-    ${S.round === 1 ? `<div class="score"><span>Ton score · variation en un an</span><b class="${sc < 0 ? 'bad' : ''}">${fmtSc(sc)}</b><em>${RANK(sc)}</em>${beat ? `<span>${beat}</span>` : ''}${recTxt ? `<span>${recTxt}</span>` : ''}</div>` : cmpHtml}
+    ${S.round === 1 ? `<div class="score"><span>Ton score · variation en un an</span><b class="${sc < 0 ? 'bad' : ''}">${fmtSc(sc)}</b><em>${RANK(sc)}</em>${beat ? `<span>${beat}</span>` : ''}${recTxt ? `<span>${recTxt}</span>` : ''}<span id="duelres"></span></div>` : cmpHtml}
     <div class="paper"><div class="rc">${lines.map(l => `<div>${l.replace(/[&<>]/g, '')}</div>`).join('')}</div></div>
     <p>${verdict}</p>
     ${S.round === 1 ? '<button class="btn red" id="sh" type="button">Défier un ami</button><button class="btn" id="r2" type="button">Et avec l\'impôt plancher ?</button>' : '<a class="btn red" href="https://parismanifesto.world/#signer" target="_blank" rel="noopener">Signer le manifeste</a>'}
@@ -291,8 +295,50 @@ function end(){
     try{ await navigator.clipboard.writeText(txt); b.textContent = 'Lien copié : colle-le à un ami'; }
     catch(err){ const t = $('box'); t.hidden = false; t.value = txt; t.select(); } };
   $('r1').onclick = () => start(S.round);
+  duelRes();
 }
-requestAnimationFrame(loop); start(1);
+function duelRes(){ const el = $('duelres'); if(!el || !D.conn) return; if(D.them === undefined){ el.textContent = 'Duel : en attente du score de ton ami…'; return; } el.textContent = `Duel : toi ${fmtSc(D.me)}, ton ami ${fmtSc(D.them)}. ` + (Math.abs(D.me - D.them) < .005 ? 'Égalité.' : D.me > D.them ? 'Tu gagnes le duel !' : 'Ton ami gagne le duel.'); }
+
+// ---------- duel en direct (pair à pair, via le service gratuit PeerJS) ----------
+const D = {on: false, host: false, conn: null, peer: null, me: undefined, them: undefined};
+D.send = m => { try{ D.conn && D.conn.open && D.conn.send(m); }catch(e){} };
+const loadPeer = () => new Promise((ok, ko) => { if(window.Peer) return ok(); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; sc.onload = ok; sc.onerror = ko; document.head.append(sc); });
+function wire(c){
+  D.conn = c;
+  c.on('open', () => { if(D.host){ D.send({t: 'p', p: curF.id}); } $('opp').hidden = false; $('opp').textContent = 'Ami : connecté'; start(1); });
+  c.on('data', m => {
+    if(!m || typeof m !== 'object') return;
+    if(m.t === 'p' && !D.host){ curF = FORTUNES.find(x => x.id === m.p) || curF; start(1); }
+    if(m.t === 'go' && !D.host){ curF = FORTUNES.find(x => x.id === m.p) || curF; start(1); launch(); }
+    if(m.t === 'st' && typeof m.d === 'number'){ $('opp').textContent = 'Ami : ' + fmtSc(m.d); }
+    if(m.t === 'end' && typeof m.d === 'number'){ D.them = m.d; $('opp').textContent = 'Ami : ' + fmtSc(m.d) + ' (fini)'; duelRes(); }
+  });
+  c.on('close', () => { $('opp').textContent = 'Ami : déconnecté'; D.conn = null; });
+}
+async function hostDuel(){
+  const card = $('ov').querySelector('.card');
+  card.innerHTML = '<h1>Duel en direct</h1><p>Connexion…</p>';
+  try{ await loadPeer(); }catch(e){ card.innerHTML = '<h1>Duel indisponible</h1><p>Le service de connexion ne répond pas. Utilise plutôt « Défier un ami » à la fin de ta partie.</p><button class="btn" id="bk" type="button">Retour</button>'; $('bk').onclick = () => start(1); return; }
+  const code = Array.from({length: 5}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+  D.on = true; D.host = true; D.peer = new Peer('ljp-duel-' + code);
+  const url = new URL(`?duel=${code}&p=${curF.id}`, location.href).href;
+  D.peer.on('open', () => {
+    card.innerHTML = `<h1>Duel en direct</h1><p>Envoie ce lien à ton ami. Vous jouerez la même fortune, en même temps, et tu verras son score en direct.</p><div class="code">${code}</div><button class="btn red" id="cp" type="button">Copier le lien</button><textarea class="copybox" id="box" hidden readonly></textarea><p class="small">En attente de ton ami…</p>`;
+    $('cp').onclick = async e => { try{ await navigator.clipboard.writeText(url); e.currentTarget.textContent = 'Lien copié'; }catch(err){ const t = $('box'); t.hidden = false; t.value = url; t.select(); } };
+  });
+  D.peer.on('connection', wire);
+  D.peer.on('error', () => { card.innerHTML = '<h1>Duel indisponible</h1><p>La connexion a échoué. Utilise « Défier un ami » à la fin de ta partie.</p><button class="btn" id="bk" type="button">Retour</button>'; D.on = false; $('bk').onclick = () => start(1); });
+}
+async function joinDuel(code){
+  D.on = true; D.host = false;
+  $('ov').innerHTML = '<div class="card"><h1>Duel en direct</h1><p>Connexion à ton ami…</p></div>'; $('ov').hidden = false;
+  try{ await loadPeer(); }catch(e){ D.on = false; return start(1); }
+  D.peer = new Peer();
+  D.peer.on('open', () => wire(D.peer.connect('ljp-duel-' + code, {reliable: true})));
+  D.peer.on('error', () => { D.on = false; $('ov').innerHTML = '<div class="card"><h1>Duel introuvable</h1><p>Le lien a peut-être expiré : ton ami doit garder sa page ouverte.</p><button class="btn" id="bk" type="button">Jouer seul</button></div>'; $('bk').onclick = () => start(1); });
+}
+requestAnimationFrame(loop);
+if(/^[A-Z0-9]{5}$/.test(Q.get('duel') || '')) joinDuel(Q.get('duel')); else start(1);
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
