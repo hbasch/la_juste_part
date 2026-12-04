@@ -30,7 +30,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0xffffff, 1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(-8, 16, 10); sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60}); sun.shadow.bias = -.002;
 scene.add(sun);
-const disc = new THREE.Mesh(new THREE.CircleGeometry(1.2, 32), new THREE.MeshBasicMaterial({color: P.red})); disc.position.set(7, 9, -16); scene.add(disc);
+const disc = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({color: P.red})); disc.position.set(7.2, 4.2, -14); scene.add(disc);
 
 // ---------- le décor ----------
 box(scene, 12, .6, 15, P.grass, -4.5, -.3, 0);            // la terre
@@ -89,10 +89,10 @@ let used = {};
 function place(kind){
   const u = used[kind] = (used[kind] || 0) + 1;
   if(kind === 'yacht' || kind === 'ile'){
-    let best = [2.8 + Math.random() * 6.2, (Math.random() - .5) * 11.4], bestD = -1;
+    let best = [2.4 + Math.random() * 5.6, (Math.random() - .5) * 11], bestD = -1;
     const sea = things.filter(t => t.userData.kind === 'yacht' || t.userData.kind === 'ile');
     for(let k = 0; k < 12; k++){
-      const c = [2.8 + Math.random() * 6.2, (Math.random() - .5) * 11.4];
+      const c = [2.4 + Math.random() * 5.6, (Math.random() - .5) * 11];
       const d = sea.reduce((m, t) => Math.min(m, Math.hypot(t.position.x - c[0], t.position.z - c[1])), 99);
       if(d > bestD){ bestD = d; best = c; if(d >= 1.8) break; }
     }
