@@ -1,10 +1,10 @@
-// Scène 3D de « Dépense-la » : la fortune en pile de lingots, et tout ce que le joueur achète.
+// Scène 3D de « Qui arrivera à dépenser ? » : la fortune en pile d'argent, et tout ce que le joueur achète.
 // Style maquette imprimée : deux tons, contours à l'encre, palette du site.
 // Le jeu appelle window.V3.fortune(ratio), .buy(id, kind), .tax(), .reset().
 import * as THREE from 'three';
 
 const P = {paper: '#efe6d0', paper2: '#ddd0b4', sand: '#e6d2a2', grass: '#a9b98a', ink: '#1c1d20', grey: '#9b958a', dark: '#4a4b50',
-  red: '#c4001a', blue: '#14228f', sea: '#3b5bbf', gold: '#e3b23c', white: '#ffffff', green: '#4f7a3a', skin: '#e9c3a0'};
+  red: '#c4001a', blue: '#14228f', sea: '#3b5bbf', gold: '#e3b23c', cash: '#6ea86b', cash2: '#5a9157', white: '#ffffff', green: '#4f7a3a', skin: '#e9c3a0'};
 const GRAD = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 255, 255, 255, 255]), 2, 1);
 GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true;
 const INK = new THREE.LineBasicMaterial({color: P.ink});
@@ -42,7 +42,7 @@ box(scene, 10.5, .02, .8, P.grey, -5, .01, 6.2);           // la route
 const pad = cyl(scene, .9, .9, .05, P.grey, 0, .03, -3.2, 20); // pas de tir
 [[2.5, -4], [4.5, 3], [8, -2]].forEach(([x, z]) => box(scene, 1.4, .02, .06, P.white, x, -.24, z));
 
-// ---------- la pile de lingots ----------
+// ---------- la pile d'argent ----------
 const TOWER = {x: -4, z: 0, slab: .22, base: 5.2}; // 5,2 unités de haut = 121,2 milliards
 const tower = grp(scene, TOWER.x, 0, TOWER.z);
 const slabs = [];
@@ -53,7 +53,12 @@ cyl(flag, .03, .03, .9, P.ink, 0, .45, 0, 6); box(flag, .5, .3, .02, P.red, .26,
 const top = new THREE.Vector3();
 function setTower(ratio){
   const h = Math.max(.2, TOWER.base * ratio), n = Math.ceil(h / TOWER.slab);
-  while(slabs.length < n){ const i = slabs.length, s = box(tower, 2.2 - (i % 2) * .06, TOWER.slab, 2.2 - (i % 2) * .06, P.gold, 0, 0, 0); slabs.push(s); }
+  while(slabs.length < n){
+    const i = slabs.length, w = 2.2 - (i % 2) * .06;
+    const s = box(tower, w, TOWER.slab, w, i % 2 ? P.cash : P.cash2, 0, 0, 0);
+    box(s, .34, TOWER.slab + .004, w + .01, P.paper, 0, 0, 0);
+    slabs.push(s);
+  }
   while(slabs.length > n){ const s = slabs.pop(); tower.remove(s); }
   slabs.forEach((s, i) => { const last = i === n - 1, hh = last ? h - i * TOWER.slab : TOWER.slab; s.scale.y = Math.max(.05, hh / TOWER.slab); s.position.y = i * TOWER.slab + hh / 2; });
   top.set(TOWER.x, h, TOWER.z);
@@ -109,9 +114,9 @@ function spawn(kind){
   things.push(g);
   return g;
 }
-function chips(to, n = 6, color = P.gold, up = false, back = false){
+function chips(to, n = 6, color = P.cash, up = false, back = false){
   for(let i = 0; i < n; i++){
-    const m = new THREE.Mesh(new THREE.BoxGeometry(.3, .1, .16), mat(color)); m.castShadow = true;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.36, .04, .18), mat(color)); m.castShadow = true;
     const fromTop = top.clone().add(new THREE.Vector3((Math.random() - .5) * 1.5, .1, (Math.random() - .5) * 1.5));
     const atObj = to ? to.clone().add(new THREE.Vector3((Math.random() - .5) * .6, .3, (Math.random() - .5) * .6)) : fromTop.clone();
     m.position.copy(back ? atObj : fromTop); scene.add(m);
@@ -140,7 +145,7 @@ window.V3 = {
     if(id === 'orbite'){ rocket(); chips(new THREE.Vector3(0, 0, -3.2)); return; }
     if(id === 'fete'){ fireworks(); chips(new THREE.Vector3(4, 0, 0), 3); return; }
     const g = spawn(id);
-    chips(g.position, k === 'd' ? 6 : 4, k === 'd' ? P.gold : P.blue, false, k === 'p');
+    chips(g.position, k === 'd' ? 6 : 4, k === 'd' ? P.cash : P.blue, false, k === 'p');
   },
   tax(){ chips(null, 40, P.red, true); },
   reset(){ things.splice(0).forEach(t => scene.remove(t)); flyers.splice(0).forEach(f => scene.remove(f.m)); bursts.splice(0).forEach(b => scene.remove(b.m)); used = {}; }

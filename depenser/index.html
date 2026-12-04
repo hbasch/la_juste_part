@@ -22,14 +22,21 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 @media(min-width:900px){.stage{height:auto;border-bottom:0;border-right:2px solid var(--ink)}}
 @media(max-width:899px){.stage{height:44vh;min-height:260px}.row1{font-size:10px;gap:6px}.note{font-size:12.5px;padding:6px 8px;left:6px;right:6px;bottom:6px}}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;left:0;right:0;top:0;background:rgba(28,29,32,.92);color:var(--paper);padding:8px 12px 10px;display:grid;gap:4px}
-.row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9c5bb}
-#wk{white-space:nowrap}
+.hud{position:absolute;left:0;right:0;top:0;background:rgba(28,29,32,.92);color:var(--paper);padding:8px 12px 8px;display:grid;gap:4px}
+.row1{display:flex;justify-content:space-between;align-items:center;gap:10px;font:800 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9c5bb}
+.cal{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#mo{background:#ffd23f;color:var(--ink);padding:1px 7px;font:900 15px/1.15 Archivo,sans-serif;letter-spacing:.05em}
+#mo.pop{animation:mp .28s}@keyframes mp{40%{transform:scale(1.12);background:#fff}}
+#wk{white-space:nowrap;font-size:11px;opacity:.8}
 .fort{font:clamp(30px,6.4vw,60px)/.95 VT323,monospace;color:#fff;white-space:nowrap}
 .fort.down{color:#7dff8a}.fort.up{color:#ff5a4f}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .delta{font:20px/1 VT323,monospace}.pos{color:#ff5a4f}.neg{color:#7dff8a}
 .timer{height:8px;background:#3a3c40;position:relative}.timer i{position:absolute;left:0;top:0;bottom:0;background:#ffd23f;width:0}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;font:800 9px/1.2 Archivo,sans-serif;text-align:center;color:#7a7d84}
+.months b{font-weight:800;padding:1px 0;border-top:2px solid #3a3c40}
+.months b.past{color:#c9c5bb;border-color:#ffd23f}
+.months b.now{color:var(--ink);background:#ffd23f;border-color:#ffd23f}
 .note{position:absolute;left:10px;right:10px;bottom:10px;max-height:40%;overflow:hidden;background:var(--paper);border:2px solid var(--ink);padding:8px 10px;font-size:14px;line-height:1.3;box-shadow:3px 3px 0 var(--ink)}
 .note b{color:var(--red)}
 .side{display:flex;flex-direction:column;min-height:0}
@@ -73,12 +80,13 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
 <body>
 <div class="app">
   <div class="stage">
-    <canvas id="c" aria-label="Ta fortune en lingots et tout ce que tu achètes"></canvas>
+    <canvas id="c" aria-label="Ta fortune en billets et tout ce que tu achètes"></canvas>
     <div class="hud">
-      <div class="row1"><span>Ta fortune · 1re fortune de France</span><span id="wk">Semaine 0 / 52</span></div>
+      <div class="row1"><span>Ta fortune · 1re fortune de France</span><span class="cal"><span id="mo">JANVIER</span><span id="wk">S. 0/52</span></span></div>
       <div class="fort" id="fort">121 200 000 000 €</div>
       <div class="delta">Depuis janvier : <span id="dl">0 €</span></div>
       <div class="timer"><i id="bar"></i></div>
+      <div class="months" id="mos" aria-hidden="true"><b>JAN</b><b>FÉV</b><b>MAR</b><b>AVR</b><b>MAI</b><b>JUN</b><b>JUL</b><b>AOÛ</b><b>SEP</b><b>OCT</b><b>NOV</b><b>DÉC</b></div>
     </div>
     <div class="note" id="note"></div>
   </div>
@@ -115,7 +123,8 @@ const Q = new URLSearchParams(location.search), DEFI = Q.has('defi') ? parseFloa
 const best = { get(){ try{ return parseFloat(localStorage.getItem('ljp-defi-best')); }catch(e){ return NaN; } }, set(v){ try{ localStorage.setItem('ljp-defi-best', v); }catch(e){} } };
 const fmtSc = v => { if(Math.abs(v) < .005) return '0 Md€'; return (v > 0 ? '−' : '+') + Math.abs(v).toLocaleString('fr-FR', {maximumFractionDigits: 2}).replace(/[\u202f\u00a0]/g, ' ') + ' Md€'; };
 const RANK = v => v < 0 ? 'Rentier : tu t\'es enrichi' : v < 1 ? 'Petit joueur' : v < 3 ? 'Flambeur' : v < 6 ? 'Panier percé' : 'Légende de la dépense';
-const S = {round: 1, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, lt: 0, taughtP: false, ac: null, wk: -1};
+const MONTHS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
+const S = {round: 1, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, lt: 0, taughtP: false, ac: null, wk: -1, mo: -1};
 const V = (fn, ...a) => { try{ if(window.V3 && window.V3[fn]) window.V3[fn](...a); }catch(e){} };
 const print = (t, c) => { const d = document.createElement('div'); d.textContent = t; if(c) d.className = c; $('rc').append(d); while($('rc').children.length > 40) $('rc').firstChild.remove(); const p = $('rc').parentElement; if(p) p.scrollTop = p.scrollHeight; };
 const tone = (f, d, at = 0) => { try{ S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = S.ac.createOscillator(), g = S.ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .035; o.connect(g); g.connect(S.ac.destination); o.start(S.ac.currentTime + at); o.stop(S.ac.currentTime + at + d); }catch(e){} };
@@ -161,7 +170,12 @@ function loop(t){
       say('<b>Impôt plancher : −2,42 milliards.</b>');
     }
     const wk = Math.min(YEAR, Math.floor(S.t));
-    if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `Semaine ${wk} / 52`; if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk}, RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
+    if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `S. ${wk}/52`; if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk}, RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
+    const mo = Math.min(11, Math.floor(S.t / YEAR * 12));
+    if(mo !== S.mo){
+      S.mo = mo; const m = $('mo'); m.textContent = MONTHS[mo]; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
+      [...$('mos').children].forEach((b, i) => { b.className = i < mo ? 'past' : i === mo ? 'now' : ''; });
+    }
     $('bar').style.width = Math.min(100, S.t / YEAR * 100) + '%';
     $('fort').classList.toggle('down', S.F < before - 1); $('fort').classList.toggle('up', S.F >= before - 1);
     if(S.t >= YEAR){ S.run = false; end(); }
@@ -174,11 +188,12 @@ function loop(t){
 }
 
 function start(round){
-  Object.assign(S, {round, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, wk: -1, taughtP: false});
-  $('wk').textContent = 'Semaine 0 / 52'; $('bar').style.width = '0%'; $('fort').classList.remove('up', 'down');
+  Object.assign(S, {round, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, wk: -1, mo: -1, taughtP: false});
+  $('mo').textContent = MONTHS[0]; $('wk').textContent = 'S. 0/52'; $('bar').style.width = '0%'; $('fort').classList.remove('up', 'down');
+  [...$('mos').children].forEach((b, i) => { b.className = i === 0 ? 'now' : ''; });
   $('rc').innerHTML = ''; build(); V('reset');
   print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
-  say(round === 1 ? 'Ta pile de lingots grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
+  say(round === 1 ? 'Ta pile d\'argent grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
   $('ov').innerHTML = `<div class="card"><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
     ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
     <p>${round === 1 ? 'Tu es la 1re fortune de France : 121,2 milliards d\'euros, qui rapportent tout seuls. Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. Achète autant que tu veux. Tu as 52 secondes : une seconde, une semaine.' : 'Même défi. Cette fois, l\'<b>impôt plancher</b> s\'applique : 2 % de ta fortune en fin d\'année, soit 2,42 milliards.'}</p>
