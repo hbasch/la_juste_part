@@ -24,19 +24,27 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:0;right:0;top:0;background:var(--ink);color:var(--paper);padding:8px 12px 8px;display:grid;gap:4px}
 .row1{display:flex;justify-content:space-between;align-items:center;gap:10px;font:800 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9c5bb}
-.cal{display:flex;align-items:center;gap:6px;white-space:nowrap}
-#mo{background:#ffd23f;color:var(--ink);padding:1px 7px;font:900 15px/1.15 Archivo,sans-serif;letter-spacing:.05em}
-#mo.pop{animation:mp .28s}@keyframes mp{40%{transform:scale(1.12);background:#fff}}
-#wk{white-space:nowrap;font-size:11px;opacity:.8}
+.cal{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#mo{background:#ffd23f;color:var(--ink);padding:3px 10px;font:900 clamp(18px,3.2vw,26px)/1.1 Archivo,sans-serif;letter-spacing:.04em}
+#mo.pop{animation:mp .28s}@keyframes mp{40%{transform:scale(1.1);background:#fff}}
+#wk{white-space:nowrap;font:800 13px/1 Archivo,sans-serif;color:#e3ded2;letter-spacing:.03em;text-transform:none}
 .fort{font:clamp(30px,6.4vw,60px)/.95 VT323,monospace;color:#fff;white-space:nowrap}
 .fort.down{color:#7dff8a}.fort.up{color:#ff5a4f}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .delta{font:20px/1 VT323,monospace}.pos{color:#ff5a4f}.neg{color:#7dff8a}
 .timer{height:8px;background:#3a3c40;position:relative}.timer i{position:absolute;left:0;top:0;bottom:0;background:#ffd23f;width:0}
-.months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;font:800 9px/1.2 Archivo,sans-serif;text-align:center;color:#7a7d84}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;font:800 10px/1.25 Archivo,sans-serif;text-align:center;color:#7a7d84}
 .months b{font-weight:800;padding:1px 0;border-top:2px solid #3a3c40}
 .months b.past{color:#c9c5bb;border-color:#ffd23f}
 .months b.now{color:var(--ink);background:#ffd23f;border-color:#ffd23f}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pick{text-align:left;border:2px solid var(--ink);background:var(--paper);padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px;box-shadow:2px 2px 0 #8a8478}
+.pick b{font-size:13px;line-height:1.15}
+.pick span{font:22px/1 VT323,monospace;color:var(--red)}
+.pick small{font-size:11px;color:#555}
+.pick.on{background:var(--ink);color:var(--paper);box-shadow:2px 2px 0 var(--red)}
+.pick.on span{color:#ffd23f}
+.pick.on small{color:#c9c5bb}
 .note{position:absolute;left:10px;right:10px;bottom:10px;max-height:40%;overflow:hidden;background:var(--paper);border:2px solid var(--ink);padding:8px 10px;font-size:14px;line-height:1.3;box-shadow:3px 3px 0 var(--ink)}
 .note b{color:var(--red)}
 .side{display:flex;flex-direction:column;min-height:0}
@@ -82,7 +90,7 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
   <div class="stage">
     <canvas id="c" aria-label="Ta fortune en billets et tout ce que tu achètes"></canvas>
     <div class="hud">
-      <div class="row1"><span>Ta fortune · 1re fortune de France</span><span class="cal"><span id="mo">JANVIER</span><span id="wk">S. 0/52</span></span></div>
+      <div class="row1"><span id="who">Ta fortune · 1re fortune de France</span><span class="cal"><span id="mo">JANVIER</span><span id="wk">Semaine 0 / 52</span></span></div>
       <div class="fort" id="fort">121 200 000 000 €</div>
       <div class="delta">Depuis janvier : <span id="dl">0 €</span></div>
       <div class="timer"><i id="bar"></i></div>
@@ -98,7 +106,13 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
 <div class="ov" id="ov"></div>
 <script>
 {
-const F0 = 121.2e9, R = .04, YEAR = 52, SMIC = 17320, TAX = F0 * .02;
+const R = .04, YEAR = 52, SMIC = 17320;
+const FORTUNES = [
+  {id: 'luxe', rank: '1re fortune de France', sector: 'Luxe', f: 121.2e9},
+  {id: 'cosmetiques', rank: '4e fortune de France', sector: 'Cosmétiques', f: 69.7e9},
+  {id: 'aero', rank: 'Top 10 en France', sector: 'Aéronautique', f: 27.7e9},
+  {id: 'medias', rank: 'Top 15 en France', sector: 'Médias & logistique', f: 10.8e9}
+];
 const $ = id => document.getElementById(id);
 const nf = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
 const md = n => { const a = Math.abs(n); return (a >= 1e9 ? (a / 1e9).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' Md€' : (a / 1e6).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' M€').replace(/[  ]/g, ' '); };
@@ -120,11 +134,12 @@ const ITEMS = [
   {id: 'ile', n: 'Île privée', p: 30e6, k: 'p', r: .03}
 ];
 const Q = new URLSearchParams(location.search), DEFI = Q.has('defi') ? parseFloat(Q.get('defi').replace(',', '.')) : null;
-const best = { get(){ try{ return parseFloat(localStorage.getItem('ljp-defi-best')); }catch(e){ return NaN; } }, set(v){ try{ localStorage.setItem('ljp-defi-best', v); }catch(e){} } };
+let curF = FORTUNES.find(x => x.id === Q.get('p')) || FORTUNES[0];
+const best = { get(){ try{ return parseFloat(localStorage.getItem('ljp-defi-best-' + curF.id)); }catch(e){ return NaN; } }, set(v){ try{ localStorage.setItem('ljp-defi-best-' + curF.id, v); }catch(e){} } };
 const fmtSc = v => { if(Math.abs(v) < .005) return '0 Md€'; return (v > 0 ? '−' : '+') + Math.abs(v).toLocaleString('fr-FR', {maximumFractionDigits: 2}).replace(/[\u202f\u00a0]/g, ' ') + ' Md€'; };
 const RANK = v => v < 0 ? 'Rentier : tu t\'es enrichi' : v < 1 ? 'Petit joueur' : v < 3 ? 'Flambeur' : v < 6 ? 'Panier percé' : 'Légende de la dépense';
 const MONTHS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
-const S = {round: 1, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, lt: 0, taughtP: false, ac: null, wk: -1, mo: -1};
+const S = {round: 1, run: false, t: 0, F: curF.f, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, lt: 0, taughtP: false, ac: null, wk: -1, mo: -1};
 const V = (fn, ...a) => { try{ if(window.V3 && window.V3[fn]) window.V3[fn](...a); }catch(e){} };
 const print = (t, c) => { const d = document.createElement('div'); d.textContent = t; if(c) d.className = c; $('rc').append(d); while($('rc').children.length > 40) $('rc').firstChild.remove(); const p = $('rc').parentElement; if(p) p.scrollTop = p.scrollHeight; };
 const tone = (f, d, at = 0) => { try{ S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = S.ac.createOscillator(), g = S.ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .035; o.connect(g); g.connect(S.ac.destination); o.start(S.ac.currentTime + at); o.stop(S.ac.currentTime + at + d); }catch(e){} };
@@ -150,7 +165,7 @@ function buy(it, b){
     S.F -= it.p; S.spent += it.p;
     print(pad(it.n.toUpperCase(), '-' + md(it.p)));
     const f = $('fort'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
-    if(S.cnt.yacht === 3) say('Trois yachts. Ta pile repousse quand même : <b>+93 M€ par seconde</b>.');
+    if(S.cnt.yacht === 3) say(`Trois yachts. Ta pile repousse quand même : <b>+${md(curF.f * R / YEAR)} par seconde</b>.`);
   } else {
     S.placed += it.p; if(it.r > R) S.extra += it.p * (it.r - R);
     print(pad(it.n.toUpperCase(), md(it.p)), 'blue'); print('  PLACEMENT : FORTUNE INCHANGÉE', 'fade');
@@ -165,12 +180,13 @@ function loop(t){
     S.t += dt;
     S.F += (S.F * R + S.extra) / YEAR * dt;
     if(S.round === 2 && !S.taxed && S.t >= YEAR - .6){
-      S.taxed = true; S.F -= TAX; tone(220, .3); V('tax');
-      print('*'.repeat(W), 'red'); print(pad('IMPÔT PLANCHER 2 %', '-' + md(TAX)), 'red'); print('*'.repeat(W), 'red');
-      say('<b>Impôt plancher : −2,42 milliards.</b>');
+      const tax = curF.f * .02;
+      S.taxed = true; S.F -= tax; tone(220, .3); V('tax');
+      print('*'.repeat(W), 'red'); print(pad('IMPÔT PLANCHER 2 %', '-' + md(tax)), 'red'); print('*'.repeat(W), 'red');
+      say(`<b>Impôt plancher : −${md(tax)}.</b>`);
     }
     const wk = Math.min(YEAR, Math.floor(S.t));
-    if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `S. ${wk}/52`; if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk}, RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
+    if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `Semaine ${wk} / 52`; if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk}, RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
     const mo = Math.min(11, Math.floor(S.t / YEAR * 12));
     if(mo !== S.mo){
       S.mo = mo; const m = $('mo'); m.textContent = MONTHS[mo]; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
@@ -180,29 +196,42 @@ function loop(t){
     $('fort').classList.toggle('down', S.F < before - 1); $('fort').classList.toggle('up', S.F >= before - 1);
     if(S.t >= YEAR){ S.run = false; end(); }
   }
-  V('fortune', S.F / F0);
+  V('fortune', S.F / curF.f);
   $('fort').textContent = nf(S.F) + ' €';
-  const d = S.F - F0, dr = Math.round(d);
+  const d = S.F - curF.f, dr = Math.round(d);
   $('dl').innerHTML = dr === 0 ? '0 €' : `<span class="${dr > 0 ? 'pos' : 'neg'}">${dr > 0 ? '+' : '−'}${nf(Math.abs(dr))} €</span>`;
   requestAnimationFrame(loop);
 }
 
 function start(round){
+  const F0 = curF.f, TAX = F0 * .02;
   Object.assign(S, {round, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, cnt: {}, wk: -1, mo: -1, taughtP: false});
-  $('mo').textContent = MONTHS[0]; $('wk').textContent = 'S. 0/52'; $('bar').style.width = '0%'; $('fort').classList.remove('up', 'down');
+  $('who').textContent = `Ta fortune · ${curF.rank}`;
+  $('mo').textContent = MONTHS[0]; $('wk').textContent = 'Semaine 0 / 52'; $('bar').style.width = '0%'; $('fort').classList.remove('up', 'down');
   [...$('mos').children].forEach((b, i) => { b.className = i === 0 ? 'now' : ''; });
   $('rc').innerHTML = ''; build(); V('reset');
   print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
   say(round === 1 ? 'Ta pile d\'argent grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
+  const picks = round === 1 ? `<div class="picks" id="picks">${FORTUNES.map(x => `<button type="button" class="pick${x.id === curF.id ? ' on' : ''}" data-id="${x.id}"><b>${x.rank}</b><span>${md(x.f)}</span><small>${x.sector}</small></button>`).join('')}</div>` : '';
   $('ov').innerHTML = `<div class="card"><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
-    ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
-    <p>${round === 1 ? 'Tu es la 1re fortune de France : 121,2 milliards d\'euros, qui rapportent tout seuls. Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. Achète autant que tu veux. Tu as 52 secondes : une seconde, une semaine.' : 'Même défi. Cette fois, l\'<b>impôt plancher</b> s\'applique : 2 % de ta fortune en fin d\'année, soit 2,42 milliards.'}</p>
+    ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie (${curF.rank})</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
+    ${picks}
+    <p id="intro-p">${round === 1 ? `Choisis une grande fortune de France (ici <b>${md(F0)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. Tu as 52 secondes : une seconde, une semaine.` : `Même défi avec ${md(F0)}. Cette fois, l'<b>impôt plancher</b> s'applique : 2 % en fin d'année, soit ${md(TAX)}.`}</p>
     <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer l\'année' : 'Commencer l\'année avec la loi'}</button></div>`;
   $('ov').hidden = false;
+  if($('picks')) $('picks').onclick = e => {
+    const b = e.target.closest('.pick'); if(!b) return;
+    curF = FORTUNES.find(x => x.id === b.dataset.id) || FORTUNES[0];
+    S.F = curF.f; $('who').textContent = `Ta fortune · ${curF.rank}`;
+    $('rc').innerHTML = ''; print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(curF.f))); print('='.repeat(W));
+    [...$('picks').children].forEach(c => c.classList.toggle('on', c === b));
+    $('intro-p').innerHTML = `Choisis une grande fortune de France (ici <b>${md(curF.f)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. Tu as 52 secondes : une seconde, une semaine.`;
+  };
   $('go').onclick = () => { $('ov').hidden = true; S.run = true; S.lt = 0; tone(880, .08); };
 }
 
 function end(){
+  const F0 = curF.f, TAX = F0 * .02;
   const d = S.F - F0, richer = d > 0, ys = S.cnt.yacht || 0, need = Math.ceil(F0 * R / 400e6);
   const ysTxt = ys === 1 ? '1 superyacht' : `${ys} superyachts`;
   const lines = [
@@ -225,8 +254,8 @@ function end(){
   if(rec) best.set(sc);
   const beat = S.round === 1 && DEFI !== null && isFinite(DEFI) ? (Math.abs(sc - DEFI) < .005 ? 'Égalité parfaite.' : sc > DEFI ? 'Défi relevé : tu as fait mieux.' : 'Défi perdu : ton ami a fait mieux.') : '';
   const recTxt = rec ? (isFinite(prev) ? 'Nouveau record !' : 'Ton premier record') : isFinite(prev) ? `Ton record : ${fmtSc(prev)}` : '';
-  S.share = `Défi : je suis la 1re fortune de France et j'ai essayé de dépenser ma fortune en un an. Score : ${fmtSc(sc)} (${RANK(sc)}). ${ys ? `Malgré ${ysTxt}. ` : ''}Tu fais mieux ? `;
-  S.url = new URL('?defi=' + sc.toFixed(2), location.href).href;
+  S.share = `Défi : avec la fortune de la ${curF.rank.toLowerCase()} (${md(F0)}), j'ai essayé de dépenser en un an. Score : ${fmtSc(sc)} (${RANK(sc)}). ${ys ? `Malgré ${ysTxt}. ` : ''}Tu fais mieux ? `;
+  S.url = new URL(`?defi=${sc.toFixed(2)}&p=${curF.id}`, location.href).href;
   $('ov').innerHTML = `<div class="card"><h1>${richer ? 'Raté.' : 'Réussi… à quel prix.'}</h1>
     ${S.round === 1 ? `<div class="score"><span>Ton score · variation en un an</span><b class="${sc < 0 ? 'bad' : ''}">${fmtSc(sc)}</b><em>${RANK(sc)}</em>${beat ? `<span>${beat}</span>` : ''}${recTxt ? `<span>${recTxt}</span>` : ''}</div>` : ''}
     <div class="paper"><div class="rc">${lines.map(l => `<div>${l.replace(/[&<>]/g, '')}</div>`).join('')}</div></div>
@@ -234,7 +263,7 @@ function end(){
     ${S.round === 1 ? '<button class="btn red" id="sh" type="button">Défier un ami</button><button class="btn" id="r2" type="button">Et avec l\'impôt plancher ?</button>' : '<a class="btn red" href="https://parismanifesto.world/#signer" target="_blank" rel="noopener">Signer le manifeste</a>'}
     <textarea class="copybox" id="box" hidden readonly aria-label="Texte à partager"></textarea>
     <button class="btn alt" id="r1" type="button">Rejouer</button>
-    <details><summary>Sources et hypothèses</summary><p class="small">Fortune : Challenges 2026, 1re fortune de France, 121,2 milliards d'euros. Rendement : 4 % par an, hypothèse prudente ; le rapport Zucman pour le G20 donne environ 7,5 % en moyenne de long terme, net d'inflation. Impôt plancher : 2 % par an sur les fortunes de plus de 100 millions, impôts déjà payés déduits (non déduits ici, par prudence). SMIC net : environ 17 320 € par an (Observatoire des inégalités). Prix des objets : ordres de grandeur indicatifs. Le joueur incarne un rôle : aucune dépense réelle n'est attribuée à quiconque.</p></details></div>`;
+    <details><summary>Sources et hypothèses</summary><p class="small">Fortunes professionnelles (Challenges 2026) : 1re fortune, Bernard Arnault et famille (LVMH, 121,2 Md€) ; 4e fortune, Françoise Bettencourt Meyers et famille (L'Oréal, 69,7 Md€) ; Top 10, famille Dassault (27,7 Md€) ; Top 15, Vincent Bolloré et famille (10,8 Md€). Rendement : 4 % par an, hypothèse prudente ; le rapport Zucman pour le G20 donne environ 7,5 % en moyenne de long terme, net d'inflation. Impôt plancher : 2 % par an sur les fortunes de plus de 100 millions, impôts déjà payés déduits (non déduits ici, par prudence). SMIC net : environ 17 320 € par an (Observatoire des inégalités). Prix des objets : ordres de grandeur indicatifs. Le joueur incarne un niveau de fortune : aucune dépense réelle n'est attribuée à quiconque.</p></details></div>`;
   $('ov').hidden = false;
   if($('r2')) $('r2').onclick = () => start(2);
   if($('sh')) $('sh').onclick = async e => { const b = e.currentTarget, txt = S.share + S.url;

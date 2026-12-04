@@ -42,22 +42,64 @@ box(scene, 10.5, .02, .8, P.grey, -5, .01, 6.2);           // la route
 const pad = cyl(scene, .9, .9, .05, P.grey, 0, .03, -3.2, 20); // pas de tir
 [[2.5, -4], [4.5, 3], [8, -2]].forEach(([x, z]) => box(scene, 1.4, .02, .06, P.white, x, -.24, z));
 
+// ---------- textures de billets verts ----------
+function makeBillTop(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#5da858'; g.fillRect(0, 0, 256, 128);
+  g.strokeStyle = '#255224'; g.lineWidth = 8; g.strokeRect(10, 10, 236, 108);
+  g.fillStyle = '#89cb83'; g.fillRect(22, 22, 212, 84);
+  g.fillStyle = '#255224'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('100', 50, 42); g.fillText('100', 206, 88);
+  g.font = 'bold 54px sans-serif'; g.fillText('€', 128, 66);
+  // bandeau papier autour de la liasse
+  g.fillStyle = '#efe6d0'; g.fillRect(104, 0, 48, 128);
+  g.strokeStyle = '#1c1d20'; g.lineWidth = 4; g.strokeRect(104, -2, 48, 132);
+  g.fillStyle = '#c4001a'; g.font = 'bold 34px sans-serif'; g.fillText('€', 128, 66);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function makeBillSide(strap){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#6db368'; g.fillRect(0, 0, 256, 64);
+  for(let y = 4; y < 64; y += 8){ g.fillStyle = y % 16 ? '#3a6e37' : '#d8ead5'; g.fillRect(0, y, 256, 2); }
+  if(strap){
+    g.fillStyle = '#efe6d0'; g.fillRect(104, 0, 48, 64);
+    g.strokeStyle = '#1c1d20'; g.lineWidth = 4; g.strokeRect(104, -2, 48, 68);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const BILL_TOP_TEX = makeBillTop();
+const BILL_MATS = [
+  new THREE.MeshToonMaterial({map: makeBillSide(false), gradientMap: GRAD}),
+  new THREE.MeshToonMaterial({map: makeBillSide(false), gradientMap: GRAD}),
+  new THREE.MeshToonMaterial({map: BILL_TOP_TEX, gradientMap: GRAD}),
+  new THREE.MeshToonMaterial({color: P.cash2, gradientMap: GRAD}),
+  new THREE.MeshToonMaterial({map: makeBillSide(true), gradientMap: GRAD}),
+  new THREE.MeshToonMaterial({map: makeBillSide(true), gradientMap: GRAD})
+];
+const BILL_FLY_MAT = new THREE.MeshBasicMaterial({map: BILL_TOP_TEX});
+
 // ---------- la pile d'argent ----------
-const TOWER = {x: -4, z: 0, slab: .22, base: 5.2}; // 5,2 unités de haut = 121,2 milliards
+const TOWER = {x: -4, z: 0, slab: .24, base: 5.2}; // 5,2 unités de haut = fortune au 1er janvier
 const tower = grp(scene, TOWER.x, 0, TOWER.z);
 const slabs = [];
-const ref = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]].map(([x, z]) => new THREE.Vector3(x, 0, z))), new THREE.LineBasicMaterial({color: P.red}));
+const ref = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1.75, -1.05], [1.75, -1.05], [1.75, 1.05], [-1.75, 1.05]].map(([x, z]) => new THREE.Vector3(x, 0, z))), new THREE.LineBasicMaterial({color: P.red}));
 ref.position.set(TOWER.x, TOWER.base, TOWER.z); scene.add(ref);
-const flag = grp(scene, TOWER.x + 1.5, TOWER.base, TOWER.z + 1.5);
+const flag = grp(scene, TOWER.x + 1.75, TOWER.base, TOWER.z + 1.05);
 cyl(flag, .03, .03, .9, P.ink, 0, .45, 0, 6); box(flag, .5, .3, .02, P.red, .26, .75, 0);
 const top = new THREE.Vector3();
+const SLAB_GEO = new THREE.BoxGeometry(3.0, TOWER.slab, 1.6);
+const SLAB_EDGE = new THREE.EdgesGeometry(SLAB_GEO, 30);
 function setTower(ratio){
   const h = Math.max(.2, TOWER.base * ratio), n = Math.ceil(h / TOWER.slab);
   while(slabs.length < n){
-    const i = slabs.length, w = 2.2 - (i % 2) * .06;
-    const s = box(tower, w, TOWER.slab, w, i % 2 ? P.cash : P.cash2, 0, 0, 0);
-    box(s, .34, TOWER.slab + .004, w + .01, P.paper, 0, 0, 0);
-    slabs.push(s);
+    const i = slabs.length;
+    const s = new THREE.Mesh(SLAB_GEO, BILL_MATS);
+    s.castShadow = s.receiveShadow = true;
+    s.rotation.y = ((i % 3) - 1) * .025;
+    s.add(new THREE.LineSegments(SLAB_EDGE, INK));
+    tower.add(s); slabs.push(s);
   }
   while(slabs.length > n){ const s = slabs.pop(); tower.remove(s); }
   slabs.forEach((s, i) => { const last = i === n - 1, hh = last ? h - i * TOWER.slab : TOWER.slab; s.scale.y = Math.max(.05, hh / TOWER.slab); s.position.y = i * TOWER.slab + hh / 2; });
@@ -116,7 +158,7 @@ function spawn(kind){
 }
 function chips(to, n = 6, color = P.cash, up = false, back = false){
   for(let i = 0; i < n; i++){
-    const m = new THREE.Mesh(new THREE.BoxGeometry(.36, .04, .18), mat(color)); m.castShadow = true;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.55, .025, .28), color === P.cash ? BILL_FLY_MAT : mat(color)); m.castShadow = true;
     const fromTop = top.clone().add(new THREE.Vector3((Math.random() - .5) * 1.5, .1, (Math.random() - .5) * 1.5));
     const atObj = to ? to.clone().add(new THREE.Vector3((Math.random() - .5) * .6, .3, (Math.random() - .5) * .6)) : fromTop.clone();
     m.position.copy(back ? atObj : fromTop); scene.add(m);
