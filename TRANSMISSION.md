@@ -72,7 +72,10 @@ URL : https://hbasch.github.io/la_juste_part/depenser/ — **c'est la piste rete
 
 Hadrien a trouvé la version « carnet de commandes / scandale / holding » frustrante et irréaliste. Retirées. Il reste :
 
-- **Achats illimités et immédiats** : on peut cliquer comme un fou.
+- **Achats immédiats**, sans délai ni limite de commandes : on peut cliquer comme un fou.
+- **Stock du marché** : yacht 2 en vente (+1 toutes les 4 sem.), jet 3 (+1/3), orbite 1 (+1/5), hélico 4 (+1/2), fête 3 (+1/1), voiture 6 (+1/1), mécénat 2 (+1/3). Carte grisée « rupture » sinon. Placements illimités. Source : environ 23 yachts de plus de 70 m livrés dans le monde en 2024.
+- **Revente** : yacht, jet, hélico, voiture se revendent ; la fortune ne perd que la décote (25 %, 20 %, 20 %, 10 %). Fête et orbite sont perdus à 100 %, mécénat à 40 %.
+- **Rang** : calculé sur la part du rendement annuel « mangée » (perdu / (fortune × 4 %)). « Légende » seulement si la fortune baisse vraiment. En jouant à fond sur la 1re fortune, on finit environ +2 Md€ : c'est voulu, c'est le message. Les petites fortunes sont battables.
 - **Entretien** : yacht 10 %/an, jet et hélico 5 %, voiture 3 %, prélevé chaque semaine (source : 10 à 15 % pour un yacht).
 - **Mécénat** : don de 100 M€ dont 60 % remboursés par l'État (réduction d'impôt entreprise, 66 % pour un particulier, avec plafonds).
 - **Placements** : ne font pas baisser la fortune, certains rapportent.
