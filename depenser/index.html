@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dépense-la · prototype · La Juste Part</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Prototype : tu joues la 1re fortune de France. Ton défi : finir l'année moins riche qu'au début.
+   La fortune se reconstitue en continu (1 seconde = 1 semaine). */
+:root{--ink:#1c1d20;--paper:#f7f6f1;--bg:#e3ded2;--red:#c4001a;--blue:#14228f;--green:#0b6b3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-ui,sans-serif}
+.app{max-width:1100px;margin:0 auto;min-height:100vh;background:var(--bg);border-left:2px solid var(--ink);border-right:2px solid var(--ink);display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);padding:10px 14px 12px;display:grid;gap:6px}
+.row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 12px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9c5bb}
+.fort{font:clamp(34px,8.5vw,72px)/.95 VT323,monospace;color:#fff;white-space:nowrap;transition:color .2s}
+.fort.down{color:#7dff8a}.fort.up{color:#ff5a4f}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.delta{font:22px VT323,monospace}
+.delta b{font-weight:400}.delta .pos{color:#ff5a4f}.delta .neg{color:#7dff8a}
+.timer{height:10px;background:#3a3c40;position:relative}
+.timer i{position:absolute;left:0;top:0;bottom:0;background:#ffd23f;width:0}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+@media(min-width:860px){.main{grid-template-columns:minmax(0,1fr) 320px}}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+@media(min-width:560px){.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.it{position:relative;text-align:left;border:2px solid var(--ink);background:var(--paper);padding:9px 10px 10px;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;box-shadow:3px 3px 0 #8a8478;min-height:120px}
+.it:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #8a8478}
+.it:disabled{opacity:.45;cursor:default}
+.it .nm{font-weight:800;font-size:14px;line-height:1.2;padding-right:28px}
+.it .pr{font:28px/1 VT323,monospace}
+.it .tg{align-self:flex-start;font:800 10px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;color:#fff;background:var(--red)}
+.it.p .tg{background:var(--blue)}
+.it .sm{font-size:12px;color:#555}
+.it .st{position:absolute;right:8px;top:8px;font:18px VT323,monospace;color:#555}
+.it.out::after{content:"ÉPUISÉ";position:absolute;inset:auto 8px 10px auto;transform:rotate(-8deg);border:2px solid var(--red);color:var(--red);font:800 13px Archivo;padding:1px 6px}
+.side{display:flex;flex-direction:column;gap:10px}
+.tick{background:var(--paper);box-shadow:0 4px 12px rgba(0,0,0,.15);max-height:340px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.rc{font:17px/1.05 VT323,monospace;white-space:pre;padding:8px 10px;color:#2a2a2a}
+.rc .red{color:var(--red)}.rc .blue{color:var(--blue)}.rc .fade{opacity:.55}
+.note{background:var(--ink);color:var(--paper);padding:10px 12px;font-size:14px;line-height:1.35;min-height:62px}
+.note b{color:#ffd23f}
+.pop{position:fixed;z-index:9;font:34px VT323,monospace;color:#7dff8a;pointer-events:none;text-shadow:0 2px 0 var(--ink);animation:fly .9s forwards}
+@keyframes fly{to{transform:translateY(-70px);opacity:0}}
+.ov[hidden]{display:none}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(28,29,32,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.card{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--bg);border:2px solid var(--ink);box-shadow:6px 6px 0 #1c1d20;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h1{margin:0;font:900 30px/1.05 Archivo,sans-serif;font-stretch:80%}
+.card p{margin:0}
+.paper{background:var(--paper);padding:12px}
+.paper .rc{padding:0;white-space:pre;overflow:hidden;font-size:18px}
+.btn{display:block;width:100%;min-height:52px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer;text-align:center;text-decoration:none;line-height:48px;box-shadow:3px 3px 0 #8a8478}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn:focus-visible,.it:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.small{font-size:12px;color:#555}
+details{font-size:13px}summary{cursor:pointer;font-weight:800}
+@media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="row1"><span>Ta fortune · 1re fortune de France</span><span id="wk">Semaine 0 / 52</span></div>
+    <div class="fort" id="fort">121 200 000 000 €</div>
+    <div class="delta">Depuis janvier : <b id="dl">0 €</b></div>
+    <div class="timer"><i id="bar"></i></div>
+  </header>
+  <div class="main">
+    <section class="shop" id="shop" aria-label="Achats"></section>
+    <aside class="side">
+      <div class="note" id="note">Ta fortune rapporte en moyenne <b>4 % par an</b>, hypothèse prudente. Elle se reconstitue toute seule, semaine après semaine.</div>
+      <div class="tick"><div class="rc" id="rc"></div></div>
+    </aside>
+  </div>
+</div>
+<div class="ov" id="ov"></div>
+<script>
+{
+const F0 = 121.2e9, R = .04, YEAR = 52, SMIC = 17320, TAX = F0 * .02;
+const $ = id => document.getElementById(id);
+const nf = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+const md = n => { const a = Math.abs(n); return (a >= 1e9 ? (a / 1e9).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' Md€' : (a / 1e6).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' M€').replace(/[  ]/g, ' '); };
+const ans = p => nf(p / SMIC) + ' ans de SMIC';
+const W = 30, pad = (l, r) => l + ' '.repeat(Math.max(1, W - l.length - r.length)) + r;
+// d = dépense (la fortune baisse) ; p = placement (la fortune ne baisse pas, et l'objet prend de la valeur)
+const ITEMS = [
+  {n: 'Superyacht de 100 m', p: 400e6, k: 'd', st: 2},
+  {n: 'Jet privé long-courrier', p: 70e6, k: 'd', st: 3},
+  {n: 'Voyage en orbite', p: 50e6, k: 'd', st: 2},
+  {n: 'Hélicoptère', p: 15e6, k: 'd', st: 3},
+  {n: 'Fête géante à Venise', p: 10e6, k: 'd', st: 4},
+  {n: 'Hypercar', p: 3e6, k: 'd', st: 8},
+  {n: 'Montre de collection', p: 1e6, k: 'd', st: 20},
+  {n: 'Tableau de maître', p: 150e6, k: 'p', r: .05},
+  {n: 'Immeuble à Paris', p: 200e6, k: 'p', r: .03},
+  {n: 'Château à Bordeaux', p: 100e6, k: 'p', r: .03},
+  {n: 'Club de foot', p: 500e6, k: 'p', r: .04},
+  {n: 'Journal national', p: 200e6, k: 'p', r: 0},
+  {n: 'Île privée', p: 30e6, k: 'p', r: .03}
+];
+const S = {round: 1, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, big: null, lt: 0, taughtP: false, ac: null};
+const print = (t, c) => { const d = document.createElement('div'); d.textContent = t; if(c) d.className = c; $('rc').append(d); while($('rc').children.length > 30) $('rc').firstChild.remove(); };
+const tone = (f, d, at = 0) => { try{ S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = S.ac.createOscillator(), g = S.ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .04; o.connect(g); g.connect(S.ac.destination); o.start(S.ac.currentTime + at); o.stop(S.ac.currentTime + at + d); }catch(e){} };
+const kaching = () => { tone(1320, .07); tone(1760, .12, .07); };
+const say = html => { $('note').innerHTML = html; };
+
+function build(){
+  $('shop').innerHTML = '';
+  ITEMS.forEach((it, i) => {
+    it.left = it.st;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'it ' + it.k;
+    b.innerHTML = `<span class="nm"></span><span class="pr">${md(it.p)}</span><span class="tg">${it.k === 'd' ? 'Dépense' : 'Placement'}</span><span class="sm">= ${ans(it.p)}</span>${it.st ? `<span class="st">×${it.st}</span>` : ''}`;
+    b.querySelector('.nm').textContent = it.n;
+    b.onclick = e => buy(it, b, e);
+    it.el = b; $('shop').append(b);
+  });
+}
+function buy(it, b, e){
+  if(!S.run || (it.st && it.left <= 0)) return;
+  S.n++; kaching();
+  if(it.k === 'd'){
+    S.F -= it.p; S.spent += it.p; it.left--;
+    if(!S.big || it.p > S.big.p) S.big = it;
+    b.querySelector('.st').textContent = '×' + it.left;
+    if(!it.left){ b.disabled = true; b.classList.add('out'); }
+    print(pad(it.n.toUpperCase().slice(0, 20), '-' + md(it.p)));
+    const f = $('fort'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    const p = document.createElement('div'); p.className = 'pop'; p.textContent = '-' + md(it.p);
+    p.style.left = (e.clientX - 40) + 'px'; p.style.top = (e.clientY - 30) + 'px'; document.body.append(p); setTimeout(() => p.remove(), 900);
+    if(S.spent > 0 && !ITEMS.some(x => x.k === 'd' && x.left > 0)) say('Plus rien à dépenser. Il reste les <b>placements</b>… mais un placement, ça ne fait pas baisser une fortune.');
+  } else {
+    S.placed += it.p; S.extra += it.p * (it.r - R);
+    print(pad(it.n.toUpperCase().slice(0, 20), md(it.p)), 'blue');
+    print('  PLACEMENT : FORTUNE INCHANGEE', 'fade');
+    if(!S.taughtP){ S.taughtP = true; say(`Raté : <b>${it.n.toLowerCase()}</b>, ce n'est pas une dépense, c'est un placement. Ton argent change de forme, ta fortune ne baisse pas. Et ${it.r ? `ça rapporte ${it.r * 100} % par an.` : 'ça donne de l\'influence.'}`); }
+  }
+}
+function loop(t){
+  const dt = S.lt ? Math.min(.1, (t - S.lt) / 1000) : 0; S.lt = t;
+  if(S.run){
+    const before = S.F;
+    S.t += dt;
+    S.F += (S.F * R + S.extra) / YEAR * dt;
+    if(S.round === 2 && !S.taxed && S.t >= YEAR - .5){
+      S.taxed = true; S.F -= TAX; tone(220, .3);
+      print('*'.repeat(W), 'red'); print(pad('IMPOT PLANCHER 2 %', '-' + md(TAX)), 'red'); print('*'.repeat(W), 'red');
+      say('<b>Impôt plancher : -2,42 milliards.</b> Et maintenant ?');
+    }
+    const wk = Math.min(YEAR, Math.floor(S.t));
+    if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `Semaine ${wk} / 52`; if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk} : RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
+    $('bar').style.width = Math.min(100, S.t / YEAR * 100) + '%';
+    $('fort').classList.toggle('down', S.F < before - 1); $('fort').classList.toggle('up', S.F >= before - 1);
+    if(S.t >= YEAR){ S.run = false; end(); }
+  }
+  $('fort').textContent = nf(S.F) + ' €';
+  const d = S.F - F0; $('dl').innerHTML = `<span class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '-'}${nf(Math.abs(d))} €</span>`;
+  requestAnimationFrame(loop);
+}
+
+function start(round){
+  Object.assign(S, {round, run: false, t: 0, F: F0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0, big: null, wk: -1, taughtP: false});
+  $('rc').innerHTML = ''; build();
+  print(' '.repeat(6) + 'RELEVE DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
+  say(round === 1 ? 'Ta fortune rapporte en moyenne <b>4 % par an</b>, hypothèse prudente. Elle se reconstitue toute seule, semaine après semaine.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année. Dépense autant que tu peux.');
+  $('ov').innerHTML = `<div class="card"><h1>${round === 1 ? 'Tu es la 1re fortune de France.' : 'Deuxième année.'}</h1>
+    <p>${round === 1 ? '121,2 milliards d\'euros. Ton défi : <b>finir l\'année moins riche qu\'au début.</b> Achète tout ce que tu veux. Tu as 52 secondes : une seconde, une semaine.' : 'Même défi, mais cette fois l\'<b>impôt plancher</b> s\'applique : 2 % de ta fortune en fin d\'année, soit 2,42 milliards. Ça devrait t\'aider à baisser, non ?'}</p>
+    <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer l\'année' : 'Commencer l\'année avec la loi'}</button></div>`;
+  $('ov').hidden = false;
+  $('go').onclick = () => { $('ov').hidden = true; S.run = true; S.lt = 0; tone(880, .08); };
+}
+
+function end(){
+  const d = S.F - F0, richer = d > 0;
+  const lines = [
+    ' '.repeat(9) + 'BILAN DE L\'ANNEE', '='.repeat(W),
+    pad('ACHATS', String(S.n)),
+    pad('DEPENSE', md(S.spent)),
+    pad('  SOIT', ans(S.spent)),
+    pad('PLACE (TOUJOURS A TOI)', md(S.placed)),
+    S.round === 2 ? pad('IMPOT PLANCHER PAYE', '-' + md(TAX)) : null,
+    '-'.repeat(W),
+    pad('FORTUNE AU 31/12', md(S.F)),
+    pad(richer ? 'PLUS RICHE QU\'EN JANVIER' : 'MOINS RICHE', (richer ? '+' : '-') + md(d))
+  ].filter(Boolean);
+  const verdict = S.round === 1
+    ? (richer ? `Tu as dépensé ${md(S.spent)}, l'équivalent de ${ans(S.spent)}. Et tu finis l'année <b>plus riche de ${md(d)}</b>. Tu n'arrives même pas à dépenser ce que ta fortune rapporte.` : `Tu as réussi à baisser de ${md(d)}. Avec un rendement plus proche de la moyenne de long terme (7,5 %), ce serait impossible.`)
+    : (richer ? `Avec l'impôt plancher, tu as payé ${md(TAX)}. Et tu finis quand même <b>plus riche de ${md(d)}</b>. Pour toi, ça ne change rien. Pour le pays, c'est 5 à 20 milliards par an.` : `Avec la loi, tu baisses un peu, de ${md(d)}, après avoir tout dépensé. Il te reste ${md(S.F)}. Pour le pays : 5 à 20 milliards par an.`);
+  $('ov').innerHTML = `<div class="card"><h1>${richer ? 'Raté.' : 'Bravo… ou presque.'}</h1>
+    <div class="paper"><div class="rc">${lines.map(l => `<div>${l.replace(/[&<>]/g, '')}</div>`).join('')}</div></div>
+    <p>${verdict}</p>
+    ${S.round === 1 ? '<button class="btn red" id="r2" type="button">Rejouer avec l\'impôt plancher</button>' : '<a class="btn red" href="https://parismanifesto.world/#signer" target="_blank" rel="noopener">Signer le manifeste</a>'}
+    <button class="btn alt" id="r1" type="button">Rejouer</button>
+    <details><summary>Sources et hypothèses</summary><p class="small">Fortune : Challenges 2026, 1re fortune de France, 121,2 milliards d'euros. Rendement : 4 % par an, hypothèse prudente ; le rapport Zucman pour le G20 donne environ 7,5 % en moyenne de long terme, net d'inflation. Impôt plancher : 2 % par an sur les fortunes de plus de 100 millions, impôts déjà payés déduits (non déduits ici, par prudence). SMIC net : environ 17 320 € par an (Observatoire des inégalités). Prix des objets : ordres de grandeur indicatifs. Prototype : le personnage, c'est toi.</p></details></div>`;
+  $('ov').hidden = false;
+  if($('r2')) $('r2').onclick = () => start(2);
+  $('r1').onclick = () => start(S.round);
+}
+build(); requestAnimationFrame(loop); start(1);
+}
+</script>
+</body>
+</html>
