@@ -105,17 +105,17 @@ function spawn(kind){
   if(kind === 'car') g.rotation.y = 0;
   if(kind === 'immeuble' || kind === 'chateau' || kind === 'journal' || kind === 'tableau') g.rotation.y = (Math.random() - .5) * .3;
   g.scale.setScalar(.01); g.userData = Object.assign(g.userData, {kind, born: performance.now(), y0: g.position.y, ph: Math.random() * 6});
+  if(things.length > 100) g.traverse(o => { if(o.isMesh) o.castShadow = false; });
   things.push(g);
-  // pas plus de 70 yachts à l'écran : les plus anciens disparaissent
-  const ys = things.filter(t => t.userData.kind === 'yacht');
-  if(ys.length > 70){ const o = ys[0]; scene.remove(o); things.splice(things.indexOf(o), 1); }
   return g;
 }
-function chips(to, n = 6, color = P.gold, up = false){
+function chips(to, n = 6, color = P.gold, up = false, back = false){
   for(let i = 0; i < n; i++){
     const m = new THREE.Mesh(new THREE.BoxGeometry(.3, .1, .16), mat(color)); m.castShadow = true;
-    m.position.copy(top).add(new THREE.Vector3((Math.random() - .5) * 1.5, .1, (Math.random() - .5) * 1.5)); scene.add(m);
-    const end = up ? new THREE.Vector3(top.x + (Math.random() - .5) * 8, 18, top.z + 6 + Math.random() * 4) : to.clone().add(new THREE.Vector3((Math.random() - .5) * .6, .3, (Math.random() - .5) * .6));
+    const fromTop = top.clone().add(new THREE.Vector3((Math.random() - .5) * 1.5, .1, (Math.random() - .5) * 1.5));
+    const atObj = to ? to.clone().add(new THREE.Vector3((Math.random() - .5) * .6, .3, (Math.random() - .5) * .6)) : fromTop.clone();
+    m.position.copy(back ? atObj : fromTop); scene.add(m);
+    const end = up ? new THREE.Vector3(top.x + (Math.random() - .5) * 8, 18, top.z + 6 + Math.random() * 4) : (back ? fromTop : atObj);
     flyers.push({m, a: m.position.clone(), b: end, t: -i * .04, d: up ? 1.1 : .55, spin: Math.random() * 10});
   }
 }
@@ -140,7 +140,7 @@ window.V3 = {
     if(id === 'orbite'){ rocket(); chips(new THREE.Vector3(0, 0, -3.2)); return; }
     if(id === 'fete'){ fireworks(); chips(new THREE.Vector3(4, 0, 0), 3); return; }
     const g = spawn(id);
-    chips(g.position, k === 'd' ? 6 : 4, k === 'd' ? P.gold : P.blue);
+    chips(g.position, k === 'd' ? 6 : 4, k === 'd' ? P.gold : P.blue, false, k === 'p');
   },
   tax(){ chips(null, 40, P.red, true); },
   reset(){ things.splice(0).forEach(t => scene.remove(t)); flyers.splice(0).forEach(f => scene.remove(f.m)); bursts.splice(0).forEach(b => scene.remove(b.m)); used = {}; }

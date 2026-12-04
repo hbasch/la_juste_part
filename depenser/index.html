@@ -143,9 +143,10 @@ function buy(it, b){
     const f = $('fort'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
     if(S.cnt.yacht === 3) say('Trois yachts. Ta pile repousse quand même : <b>+93 M€ par seconde</b>.');
   } else {
-    S.placed += it.p; S.extra += it.p * (it.r - R);
+    S.placed += it.p; if(it.r > R) S.extra += it.p * (it.r - R);
     print(pad(it.n.toUpperCase(), md(it.p)), 'blue'); print('  PLACEMENT : FORTUNE INCHANGÉE', 'fade');
     if(!S.taughtP){ S.taughtP = true; say(`Raté : <b>${it.n.toLowerCase()}</b>, ce n'est pas une dépense, c'est un placement. L'argent change de forme, ta pile ne baisse pas. ${it.r ? `Et ça rapporte ${it.r * 100} % par an.` : 'Et ça donne de l\'influence.'}`); }
+    else say(`Placement (<b>${it.n.toLowerCase()}</b>) : l'argent reste à toi, ta fortune ne baisse pas.`);
   }
 }
 function loop(t){
