@@ -68,13 +68,18 @@ URL : https://hbasch.github.io/la_juste_part/depenser/ — **c'est la piste rete
 **Pistes pour rendre le jeu plus intéressant (proposées, non faites) :** offres flash quelques secondes ; coûts d'entretien (un yacht coûte ~10 %/an) ; jauge d'opinion publique (trop de dépenses voyantes → les journaux attaquent ; acheter le journal les fait taire).
 
 
-### Règles ajoutées le 4 décembre au soir (commit 8f5a453)
+### Règles du défi (version simplifiée, 4 décembre)
 
-- **Carnet de commandes :** 3 commandes à la fois, chacune bloque une place jusqu'à sa livraison (yacht 6 sem., jet 3, orbite 8, placements 2…). « Embaucher un assistant » (60 000 €) ajoute une place, jusqu'à 6.
-- **Entretien :** yachts 12 %/an, jets et hélicos 8 %, voitures 5 %, prélevé chaque semaine après livraison.
-- **Scandale :** jauge 0-100, montée par le luxe voyant, baisse de 2,5/sem. À 100 : achats bloqués 4 semaines. « Prime à tes 200 000 salariés » (240 M€) et « Don à une fondation » (100 M€, dont 60 % payés par l'État via la réduction d'impôt) la calment ; posséder le journal divise les scandales par deux.
-- **Événements fixes** (mêmes semaines pour tous, duels équitables) : offre flash méga-yacht (S5), dividendes +1 % (S11), enquête de presse (S17), offre flash « Tableau de Vinci », un placement piège (S23), krach −3 % (S29), conseiller fiscal et holding, piège qui accélère la croissance (S35), fête du siècle (S41), marchés +2 % (S47).
-- Tableau `EVENTS` et champs `dl`, `sc`, `up`, `net` des `ITEMS` dans `depenser/index.html`.
+Hadrien a trouvé la version « carnet de commandes / scandale / holding » frustrante et irréaliste. Retirées. Il reste :
+
+- **Achats illimités et immédiats** : on peut cliquer comme un fou.
+- **Entretien** : yacht 10 %/an, jet et hélico 5 %, voiture 3 %, prélevé chaque semaine (source : 10 à 15 % pour un yacht).
+- **Mécénat** : don de 100 M€ dont 60 % remboursés par l'État (réduction d'impôt entreprise, 66 % pour un particulier, avec plafonds).
+- **Placements** : ne font pas baisser la fortune, certains rapportent.
+- **Événements identiques pour tous** : offres flash (méga-yacht 1,2 Md€ S6, tableau record 450 M€ S23 = placement piège, fête du siècle 60 M€ S41) ; Bourse +2 % S15, krach −3 % S30, Bourse +2 % S47 (illustratifs).
+- **Règles affichées en une phrase** au démarrage.
+
+Pistes réalistes non appliquées : payer en vendant des actions (flat tax 30 % sur la plus-value) ou en empruntant contre ses actions.
 
 ## 5. Faits et sources (à garder exacts)
 
