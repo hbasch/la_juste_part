@@ -67,6 +67,15 @@ URL : https://hbasch.github.io/la_juste_part/depenser/ — **c'est la piste rete
 
 **Pistes pour rendre le jeu plus intéressant (proposées, non faites) :** offres flash quelques secondes ; coûts d'entretien (un yacht coûte ~10 %/an) ; jauge d'opinion publique (trop de dépenses voyantes → les journaux attaquent ; acheter le journal les fait taire).
 
+
+### Règles ajoutées le 4 décembre au soir (commit 8f5a453)
+
+- **Carnet de commandes :** 3 commandes à la fois, chacune bloque une place jusqu'à sa livraison (yacht 6 sem., jet 3, orbite 8, placements 2…). « Embaucher un assistant » (60 000 €) ajoute une place, jusqu'à 6.
+- **Entretien :** yachts 12 %/an, jets et hélicos 8 %, voitures 5 %, prélevé chaque semaine après livraison.
+- **Scandale :** jauge 0-100, montée par le luxe voyant, baisse de 2,5/sem. À 100 : achats bloqués 4 semaines. « Prime à tes 200 000 salariés » (240 M€) et « Don à une fondation » (100 M€, dont 60 % payés par l'État via la réduction d'impôt) la calment ; posséder le journal divise les scandales par deux.
+- **Événements fixes** (mêmes semaines pour tous, duels équitables) : offre flash méga-yacht (S5), dividendes +1 % (S11), enquête de presse (S17), offre flash « Tableau de Vinci », un placement piège (S23), krach −3 % (S29), conseiller fiscal et holding, piège qui accélère la croissance (S35), fête du siècle (S41), marchés +2 % (S47).
+- Tableau `EVENTS` et champs `dl`, `sc`, `up`, `net` des `ITEMS` dans `depenser/index.html`.
+
 ## 5. Faits et sources (à garder exacts)
 
 | Fait | Source |
