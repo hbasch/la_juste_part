@@ -16,7 +16,7 @@ GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true;
 
 const INK = new THREE.LineBasicMaterial({color: P.ink});
 const MATS = {}, GEOS = {}, EDGES = {};
-const mat = c => MATS[c] || (MATS[c] = new THREE.MeshToonMaterial({color: c, gradientMap: GRAD}));
+const mat = c => MATS[c] || (MATS[c] = new THREE.MeshToonMaterial({color: c, gradientMap: GRAD, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}));
 const geo = (key, fn) => GEOS[key] || (GEOS[key] = fn());
 const edgeGeo = (key, g, deg = 30) => EDGES[key] || (EDGES[key] = new THREE.EdgesGeometry(g, deg));
 
@@ -36,21 +36,24 @@ const cone = (p, r, h, c, x = 0, y = 0, z = 0, s = 8, deg = 30) =>
 const grp = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
 
 const canvas = document.getElementById('c');
-const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+const MOBILE = matchMedia('(max-width: 899px)').matches;
+const R = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true});
 R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.BasicShadowMap;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(P.paper);
 scene.fog = new THREE.Fog(P.paper, 36, 72);
 
-const cam = new THREE.PerspectiveCamera(38, 1, .1, 160);
+const cam = new THREE.PerspectiveCamera(38, 1, 1, 90);
 scene.add(new THREE.HemisphereLight(0xfffdf6, 0xd8cdb8, 1.05));
 const sun = new THREE.DirectionalLight(0xfffaf0, 1.65);
 sun.position.set(-9, 17, 11); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
+sun.shadow.radius = 3;
 Object.assign(sun.shadow.camera, {left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 55});
-sun.shadow.bias = -.002;
+sun.shadow.bias = -.0008; sun.shadow.normalBias = .03;
 scene.add(sun);
 
 // Soleil rouge imprimé dans le ciel + nuages maquette
@@ -67,22 +70,45 @@ const clouds = [];
   clouds.push(cg);
 });
 
+// Texture hachurée (trait de crayon) pour éviter les aplats plats
+function hatch(base, ink, n, len, ang, alpha){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = ink; g.globalAlpha = alpha; g.lineWidth = 1.4; g.lineCap = 'round';
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for(let i = 0; i < n; i++){
+    const x = rnd() * 256, y = rnd() * 256, a = ang + (rnd() - .5) * .5, l = len * (.6 + rnd() * .8);
+    for(const [dx, dy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]){
+      g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx + Math.cos(a) * l, y + dy + Math.sin(a) * l); g.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+const texMat = (tex, rx, ry) => { const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshToonMaterial({map: t, gradientMap: GRAD, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}); };
+const GRASS_T = hatch(P.grass, '#5f7a45', 520, 9, -1.1, .55);
+const SEA_T = hatch(P.sea, '#a9c2f2', 160, 22, 0, .45);
+const EARTH_T = hatch(P.earth, '#8f7b58', 260, 14, 0, .5);
+
 // ---------- le décor maquette ----------
 // Socle terre + mer avec coupe épaisse (style maquette d'architecte)
-box(scene, 12, .6, 15, P.grass, -4.5, -.3, 0);
-box(scene, 12, .55, 15, P.earth, -4.5, -.88, 0);
-box(scene, 10, .4, 15, P.sea, 6.5, -.45, 0);
-box(scene, 10, .6, 15, P.seaDeep, 6.5, -.95, 0);
-box(scene, 1.1, .64, 15, P.sand, 1.2, -.3, 0);
+box(scene, 12, .6, 15, texMat(GRASS_T, 4, 5), -4.5, -.3, 0);
+box(scene, 11.98, .55, 14.98, texMat(EARTH_T, 4, .4), -4.5, -.885, 0);
+box(scene, 9.7, .4, 14.97, texMat(SEA_T, 3, 4.5), 6.65, -.45, 0);
+box(scene, 9.7, .6, 14.95, P.seaDeep, 6.65, -.955, 0);
+box(scene, 1.3, .66, 15.04, P.sand, 1.15, -.31, 0);
+// Table sur laquelle est posée la maquette (ombre portée, donne de l'échelle)
+const table = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshToonMaterial({color: '#e4d9bf', gradientMap: GRAD}));
+table.rotation.x = -Math.PI / 2; table.position.y = -1.3; table.receiveShadow = true; scene.add(table);
 
 // Écume le long de la plage + vagues animées
 const waves = [];
 for(let i = 0; i < 6; i++){
-  const w = box(scene, .16, .02, 2.0, P.white, 1.85, -.23, -5.8 + i * 2.3, 0);
-  w.userData = {x0: 1.85, ph: i * 1.1}; waves.push(w);
+  const w = box(scene, .16, .03, 2.0, P.white, 1.95, -.22, -5.8 + i * 2.3, 0);
+  w.userData = {x0: 1.95, ph: i * 1.1}; waves.push(w);
 }
 [[3.2, -4.2], [5.4, 2.8], [7.8, -1.6], [4.1, 5.2], [6.8, -5.5]].forEach(([x, z], i) => {
-  const w = box(scene, 1.3, .02, .08, P.shallow, x, -.23, z, 0);
+  const w = box(scene, 1.3, .03, .08, P.shallow, x, -.215, z, 0);
   w.userData = {x0: x, ph: i * 1.5}; waves.push(w);
 });
 
@@ -92,21 +118,21 @@ box(pier, 1.5, .08, .55, P.wood, 0, 0, 0);
 [-.6, 0, .6].forEach(x => { cyl(pier, .04, .04, .35, P.ink, x, -.15, -.22, 6, 0); cyl(pier, .04, .04, .35, P.ink, x, -.15, .22, 6, 0); });
 
 // Piste d'atterrissage + marquages + petite tour de contrôle
-box(scene, 9.6, .03, 1.2, P.dark, -5.0, .015, -5.6);
-[-9.4, -9.2, -9.0].forEach(x => box(scene, .08, .032, .85, P.white, x, .02, -5.6, 0));
-[-8, -6.5, -5, -3.5, -2, -.8].forEach(x => box(scene, .55, .032, .06, P.white, x, .02, -5.6, 0));
+box(scene, 9.6, .03, 1.2, P.dark, -5.0, .02, -5.6);
+[-9.4, -9.2, -9.0].forEach(x => box(scene, .08, .02, .85, P.white, x, .045, -5.6, 0));
+[-8, -6.5, -5, -3.5, -2, -.8].forEach(x => box(scene, .55, .02, .06, P.white, x, .045, -5.6, 0));
 const ctrl = grp(scene, -9.9, 0, -6.6);
 box(ctrl, .45, 1.1, .45, P.paper2, 0, .55, 0);
 box(ctrl, .65, .32, .65, P.glass, 0, 1.25, 0);
 box(ctrl, .72, .08, .72, P.red, 0, 1.44, 0);
 
 // Route + ligne pointillée
-box(scene, 10.6, .03, .9, P.grey, -5.0, .015, 6.2);
-for(let x = -9.6; x <= -.4; x += 1.1) box(scene, .45, .032, .05, P.white, x, .02, 6.2, 0);
+box(scene, 10.6, .03, .9, P.grey, -5.0, .02, 6.2);
+for(let x = -9.6; x <= -.4; x += 1.1) box(scene, .45, .02, .05, P.white, x, .045, 6.2, 0);
 
 // Pas de tir spatial + portique rouge
 cyl(scene, .92, .98, .06, P.grey, .1, .03, -3.4, 20);
-cyl(scene, .68, .68, .07, P.dark, .1, .035, -3.4, 20, 0);
+cyl(scene, .68, .68, .07, P.dark, .1, .05, -3.4, 20, 0);
 const gantry = grp(scene, -.55, 0, -3.95);
 box(gantry, .16, 1.7, .16, P.red, 0, .85, 0);
 box(gantry, .55, .1, .12, P.red, .28, 1.45, 0);
@@ -200,7 +226,7 @@ const MAKE = {
     box(g, .72, .09, .48, P.glass, .04, .44, 0, 0);
     box(g, .52, .18, .36, P.white, -.12, .60, 0);
     box(g, .32, .07, .38, P.ink, -.06, .63, 0, 0);
-    box(g, .26, .04, .26, P.shallow, -.65, .31, 0, 0); // piscine arrière
+    box(g, .26, .04, .26, P.shallow, -.65, .315, 0, 0); // piscine arrière
     cyl(g, .02, .025, .36, P.ink, -.08, .86, 0, 6, 0);
     box(g, .26, .03, .03, P.white, -.08, .92, 0, 0);   // radar
     box(g, .16, .1, .02, P.red, -.82, .45, 0, 0);      // pavillon
@@ -219,10 +245,10 @@ const MAKE = {
   },
   heli(g){
     // Hélipad + patins + cabine vitrée + poutre + rotor 4 pales
-    cyl(g, .50, .52, .03, P.grey, 0, .02, 0, 16);
-    box(g, .12, .035, .44, P.white, -.14, .03, 0, 0);
-    box(g, .12, .035, .44, P.white, .14, .03, 0, 0);
-    box(g, .28, .035, .10, P.white, 0, .03, 0, 0);
+    cyl(g, .50, .52, .03, P.grey, 0, .025, 0, 16);
+    box(g, .12, .02, .44, P.white, -.14, .05, 0, 0);
+    box(g, .12, .02, .44, P.white, .14, .05, 0, 0);
+    box(g, .28, .02, .10, P.white, 0, .05, 0, 0);
     [-.16, .16].forEach(z => box(g, .62, .03, .03, P.ink, 0, .08, z, 0));
     box(g, .58, .30, .34, P.blue, .04, .28, 0);
     box(g, .26, .18, .35, P.glass, .22, .32, 0, 0);
@@ -280,8 +306,8 @@ const MAKE = {
     // Stade complet : anneau, pelouse marquée, 4 mâts de projecteurs
     addMesh(g, 'stad:outer', () => new THREE.CylinderGeometry(1.18, 1.34, .48, 18, 1, true), P.paper2, 0, .24, 0);
     cyl(g, 1.16, 1.16, .04, P.green, 0, .03, 0, 18, 0);
-    box(g, 1.25, .01, .03, P.white, 0, .06, 0, 0);
-    box(g, .03, .01, .85, P.white, 0, .06, 0, 0);
+    box(g, 1.25, .012, .03, P.white, 0, .062, 0, 0);
+    box(g, .03, .012, .85, P.white, 0, .066, 0, 0);
     [[-.95, -.95], [.95, -.95], [-.95, .95], [.95, .95]].forEach(([x, z]) => {
       cyl(g, .03, .03, .95, P.ink, x, .48, z, 6, 0);
       box(g, .22, .12, .06, P.white, x * .92, .96, z * .92, 0);
@@ -323,6 +349,12 @@ for(let i = 0; i < 12; i++) SLOTS.car.push([-9.5 + i * .84, 6.2]);
 
 const things = [], flyers = [], bursts = [];
 let used = {};
+// Emprise au sol de chaque type (rayon) et hauteur pour l'empilement
+const RAD = {jet: .85, heli: .6, car: .45, tableau: .85, immeuble: .7, chateau: .9, club: 1.35, journal: .75};
+const HGT = {jet: .5, heli: .62, car: .32, tableau: 1.3, immeuble: 3, chateau: 1.5, club: .5, journal: 1.2};
+const STATIC_OCC = [{x: -4.2, z: 0, r: 2.1}, {x: .1, z: -3.4, r: 1.2}, {x: -.55, z: -3.95, r: .4}, {x: -9.9, z: -6.6, r: .6},
+  {x: -10.1, z: -3.8, r: .35}, {x: -10, z: -1.6, r: .35}, {x: -10.1, z: 1.6, r: .35}, {x: -10, z: 4.6, r: .35}, {x: -6.8, z: -6.7, r: .35}, {x: -3.2, z: -6.7, r: .35}, {x: .2, z: -6.4, r: .35}];
+let occ = STATIC_OCC.slice();
 function place(kind){
   const u = used[kind] = (used[kind] || 0) + 1;
   if(kind === 'yacht' || kind === 'ile'){
@@ -337,11 +369,19 @@ function place(kind){
   }
   const list = SLOTS[kind] || SLOTS.land, key = SLOTS[kind] ? kind : 'land';
   const k = key === 'land' ? (used.__land = (used.__land || 0) + 1) : u;
-  if(k <= list.length) return list[k - 1];
+  const r = RAD[kind] || .75;
+  if(k <= list.length){ occ.push({x: list[k - 1][0], z: list[k - 1][1], r}); return list[k - 1]; }
+  for(let n = 0; n < 60; n++){
+    const x = -9.9 + Math.random() * 10.3, z = -6.6 + Math.random() * 13.2;
+    if(occ.every(o => Math.hypot(o.x - x, o.z - z) >= o.r + r)){ occ.push({x, z, r}); return [x, z]; }
+  }
+  // Plus de place au sol : on empile sur un objet du même type
+  const same = things.filter(t => t.userData.kind === kind);
+  if(same.length){ const b = same[Math.floor(Math.random() * same.length)]; b.userData.stack = (b.userData.stack || 0) + 1; return [b.position.x, b.position.z, b.userData.y0 + (HGT[kind] || 1.2) * b.userData.stack]; }
   return [-9.3 + Math.random() * 8.2, -4.4 + Math.random() * 9.5];
 }
 function spawn(kind){
-  const [x, z] = place(kind), g = grp(scene, x, kind === 'yacht' ? -.22 : 0, z);
+  const [x, z, y] = place(kind), g = grp(scene, x, y ?? (kind === 'yacht' ? -.22 : 0), z);
   MAKE[kind](g);
   if(kind === 'yacht') g.rotation.y = (Math.random() - .5) * .9;
   if(kind === 'immeuble' || kind === 'chateau' || kind === 'journal' || kind === 'tableau') g.rotation.y = (Math.random() - .5) * .25;
@@ -403,7 +443,7 @@ window.V3 = {
     things.splice(0).forEach(t => scene.remove(t));
     flyers.splice(0).forEach(f => scene.remove(f.m));
     bursts.splice(0).forEach(b => scene.remove(b.m));
-    used = {};
+    used = {}; occ = STATIC_OCC.slice();
   }
 };
 setTower(1);

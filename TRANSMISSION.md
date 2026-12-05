@@ -81,6 +81,8 @@ Hadrien a trouvé la version « carnet de commandes / scandale / holding » frus
 - **Placements** : ne font pas baisser la fortune, certains rapportent.
 - **Événements identiques pour tous** : offres flash (méga-yacht 1,2 Md€ S6, tableau record 450 M€ S23 = placement piège, fête du siècle 60 M€ S41) ; Bourse +2 % S15, krach −3 % S30, Bourse +2 % S47 (illustratifs).
 - **Règles affichées en une phrase** au démarrage.
+- **Événements (5 décembre)** : 9 événements de Bourse identiques pour tous, dans les deux sens (résultats record +2,5 %, recul −1,5 %, hausse +2 %, rachat d'actions +1 %, guerre commerciale −2 %, krach −3 %, rebond +2,5 %, baisse des taux +1,5 %, fin d'année −1 %), espacés pour ne pas écraser les offres flash.
+- **3D (5 décembre)** : anti z-fighting (profondeur logarithmique, near à 1, polygonOffset sur les matériaux pour les contours, socle aux profondeurs décalées, marquages surélevés), placement sans chevauchement (emprise par type, empilement quand le sol est plein), textures hachurées herbe/mer/terre, ombres douces, table sous la maquette.
 
 Pistes réalistes non appliquées : payer en vendant des actions (flat tax 30 % sur la plus-value) ou en empruntant contre ses actions.
 
