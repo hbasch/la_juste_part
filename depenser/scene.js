@@ -216,6 +216,7 @@ function setTower(ratio){
 }
 
 // ---------- les objets 3D détaillés ----------
+const CAR_COLS = [P.red, P.gold, P.white, '#2f5d8a', '#e0662b', P.dark];
 const MAKE = {
   yacht(g){
     // Coque + proue effilée + pont teck + 3 ponts + piscine + mât radar
@@ -227,7 +228,13 @@ const MAKE = {
     box(g, .52, .18, .36, P.white, -.12, .60, 0);
     box(g, .32, .07, .38, P.ink, -.06, .63, 0, 0);
     box(g, .26, .04, .26, P.shallow, -.65, .315, 0, 0); // piscine arrière
+    box(g, 1.57, .045, .6, P.blue, -.1, .2, 0, 0); // liseré de coque
+    for(let x = -.7; x <= .45; x += .16) [.302, -.302].forEach(z => box(g, .055, .03, .012, P.ink, x, .11, z, 0)); // hublots
+    box(g, .97, .05, .47, P.ink, -.05, .37, 0, 0); // vitrages pont inférieur
+    box(g, .3, .07, .16, P.white, -.5, .33, .14); // annexe
+    box(g, .22, .03, .12, P.red, -.5, .38, .14, 0);
     cyl(g, .02, .025, .36, P.ink, -.08, .86, 0, 6, 0);
+    addMesh(g, 'sph:.07', () => new THREE.SphereGeometry(.07, 10, 8), P.white, -.08, 1.0, 0, 0); // dôme satellite
     box(g, .26, .03, .03, P.white, -.08, .92, 0, 0);   // radar
     box(g, .16, .1, .02, P.red, -.82, .45, 0, 0);      // pavillon
   },
@@ -242,6 +249,9 @@ const MAKE = {
     box(g, .30, .38, .04, P.blue, -.66, .52, 0);
     box(g, .30, .07, .05, P.red, -.66, .66, 0, 0);
     box(g, .14, .03, .56, P.white, -.70, .70, 0);
+    for(let x = -.3; x <= .45; x += .15) [.126, -.126].forEach(z => box(g, .05, .035, .012, P.ink, x, .36, z, 0)); // hublots
+    box(g, .1, .14, .02, P.blue, .14, .34, .77); box(g, .1, .14, .02, P.blue, -.04, .34, -.77); // winglets
+    [[.6, 0], [-.1, .16], [-.1, -.16]].forEach(([x, z]) => { cyl(g, .012, .012, .2, P.ink, x, .1, z, 5, 0); cyl(g, .035, .035, .03, P.ink, x, .035, z, 8, 0).rotation.x = Math.PI / 2; });
   },
   heli(g){
     // Hélipad + patins + cabine vitrée + poutre + rotor 4 pales
@@ -254,15 +264,23 @@ const MAKE = {
     box(g, .26, .18, .35, P.glass, .22, .32, 0, 0);
     box(g, .68, .09, .09, P.blue, -.55, .32, 0);
     box(g, .08, .22, .04, P.red, -.88, .40, 0);
+    const tail = grp(g, -.88, .42, .04); box(tail, .02, .22, .02, P.ink, 0, 0, 0, 0); box(tail, .02, .02, .22, P.ink, 0, 0, 0, 0);
+    g.userData.tail = tail;
     const rot = grp(g, 0, .48, 0);
+    cyl(g, .03, .03, .1, P.ink, 0, .44, 0, 6, 0);
     box(rot, 1.35, .02, .06, P.ink, 0, 0, 0, 0);
     box(rot, .06, .02, 1.35, P.ink, 0, 0, 0, 0);
     g.userData.rotor = rot;
   },
   car(g){
     // Hypercar basse + aileron + roues + phares
-    box(g, .74, .15, .34, P.red, 0, .12, 0);
-    box(g, .34, .11, .28, P.ink, -.04, .24, 0);
+    const col = CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)];
+    box(g, .74, .15, .34, col, 0, .12, 0);
+    box(g, .3, .1, .3, col, -.06, .245, 0);
+    const ws = box(g, .16, .012, .28, P.glass, .14, .25, 0, 0); ws.rotation.z = -.55; // pare-brise
+    box(g, .2, .06, .312, P.ink, -.08, .25, 0, 0); // vitres latérales
+    box(g, .03, .04, .3, P.red, -.375, .15, 0, 0); // feux
+    box(g, .1, .02, .36, P.ink, .32, .055, 0, 0); // lame avant
     box(g, .08, .03, .34, P.ink, -.34, .24, 0); // aileron
     [[-.22, .17], [.22, .17], [-.22, -.17], [.22, -.17]].forEach(([x, z]) => {
       const w = cyl(g, .07, .07, .05, P.ink, x, .07, z, 8, 0); w.rotation.x = Math.PI / 2;
@@ -280,6 +298,7 @@ const MAKE = {
     // cadre doré sur le fronton
     box(g, .34, .26, .04, P.gold, 0, .52, .47);
     box(g, .24, .18, .05, P.blue, 0, .52, .47, 0);
+    box(g, 1.2, .05, .16, P.paper2, 0, .025, .68); box(g, 1.0, .05, .12, P.paper2, 0, .075, .62, 0); // marches
   },
   immeuble(g){
     // Immeuble haussmannien : pierre crème, balcons, toit mansardé zinc
@@ -288,7 +307,11 @@ const MAKE = {
     box(g, 1.06, .06, 1.02, P.dark, 0, .42, 0, 0); // balcon 1er
     box(g, 1.06, .06, 1.02, P.dark, 0, h - .25, 0, 0); // balcon dernier
     for(let y = .45; y < h - .2; y += .36) [-.28, 0, .28].forEach(x => box(g, .15, .22, .03, P.glass, x, y, .48, 0));
+    box(g, 1.02, .34, .97, P.dark, 0, .17, 0, 0); // rez-de-chaussée commerçant
+    box(g, .7, .2, .02, P.gold, 0, .19, .49, 0); // vitrine
+    box(g, 1.08, .05, 1.04, P.paper2, 0, h, 0, 0); // corniche
     box(g, .92, .36, .88, P.roof, 0, h + .18, 0); // toit mansardé
+    [[-.3, -.2], [.3, .2]].forEach(([x, z]) => box(g, .1, .22, .14, P.paper2, x, h + .46, z)); // cheminées
     [-.24, .24].forEach(x => box(g, .14, .16, .05, P.paper2, x, h + .18, .45, 0)); // lucarnes
   },
   chateau(g){
@@ -297,6 +320,8 @@ const MAKE = {
     box(g, 1.4, .24, .86, P.roof, 0, .84, 0);
     box(g, .36, .34, .12, P.paper2, 0, .92, .40); // fronton horloge
     box(g, .24, .34, .04, P.wood, 0, .18, .42, 0); // porte
+    [-.45, -.25, .25, .45].forEach(x => [.28, .56].forEach(y => box(g, .09, .14, .02, P.glass, x, y, .42, 0))); // fenêtres
+    cyl(g, .012, .012, .4, P.ink, 0, 1.16, 0, 5, 0); box(g, .2, .12, .02, P.blue, .1, 1.3, 0, 0); // drapeau
     [[-.68, -.42], [.68, -.42], [-.68, .42], [.68, .42]].forEach(([x, z]) => {
       cyl(g, .17, .18, 1.02, P.paper, x, .51, z, 8);
       cone(g, .23, .42, P.red, x, 1.22, z, 8);
@@ -306,6 +331,9 @@ const MAKE = {
     // Stade complet : anneau, pelouse marquée, 4 mâts de projecteurs
     addMesh(g, 'stad:outer', () => new THREE.CylinderGeometry(1.18, 1.34, .48, 18, 1, true), P.paper2, 0, .24, 0);
     cyl(g, 1.16, 1.16, .04, P.green, 0, .03, 0, 18, 0);
+    addMesh(g, 'stad:inner', () => new THREE.CylinderGeometry(1.02, 1.17, .3, 18, 1, true), P.red, 0, .2, 0, 0); // gradins
+    [-.5, 0, .5].forEach(x => box(g, .22, .012, 1.5, P.grass2, x, .053, 0, 0)); // rayures de tonte
+    [-.72, .72].forEach(x => box(g, .03, .1, .26, P.white, x, .1, 0, 0)); // buts
     box(g, 1.25, .012, .03, P.white, 0, .062, 0, 0);
     box(g, .03, .012, .85, P.white, 0, .066, 0, 0);
     [[-.95, -.95], [.95, -.95], [-.95, .95], [.95, .95]].forEach(([x, z]) => {
@@ -319,6 +347,8 @@ const MAKE = {
     box(g, .95, .45, .04, P.glass, 0, .52, .42, 0);
     box(g, 1.18, .28, .08, P.red, 0, 1.04, .22);
     box(g, .78, .08, .09, P.white, 0, 1.04, .23, 0);
+    [.3, .62].forEach(y => [-.2, .2].forEach(z => [.582, -.582].forEach(x => box(g, .02, .16, .26, P.glass, x, y, z, 0))));
+    box(g, 1.2, .05, .86, P.dark, 0, .9, 0, 0); // acrotère
     const dish = grp(g, -.32, 1.06, -.22);
     cyl(dish, .03, .03, .26, P.ink, 0, .05, 0, 6, 0);
     const d = cone(dish, .22, .12, P.white, 0, .24, 0, 10); d.rotation.x = .9;
@@ -334,6 +364,10 @@ const MAKE = {
       const f = box(g, .44, .04, .14, P.leaf, -.26 + Math.cos(ang) * .2, .84, .05 + Math.sin(ang) * .2, 0);
       f.rotation.y = -ang; f.rotation.z = -.25;
     }
+    const tr2 = cyl(g, .035, .05, .6, P.wood, .32, .24, .42, 6); tr2.rotation.z = -.2;
+    for(let a = 0; a < 5; a++){ const ang = a * Math.PI * 2 / 5 + .4; const f = box(g, .36, .035, .12, P.leaf, .38 + Math.cos(ang) * .16, .54, .42 + Math.sin(ang) * .16, 0); f.rotation.y = -ang; f.rotation.z = -.25; }
+    box(g, .7, .03, .14, P.wood, -.95, -.16, -.3); // ponton
+    [-.1, .08].forEach(x => box(g, .1, .03, .2, P.red, x, -.05, .55, 0)); // transats
     box(g, .34, .22, .28, P.white, .26, .20, -.05);
     cone(g, .26, .16, P.red, .26, .39, -.05, 4);
   }
@@ -480,6 +514,7 @@ function loop(t){
     if(age < .42){ const k = age / .42, s = k < .7 ? k / .7 * 1.15 : 1.15 - (k - .7) / .3 * .15; g.scale.setScalar(Math.max(.01, s)); } else if(g.scale.x !== 1) g.scale.setScalar(1);
     if(u.kind === 'yacht'){ g.position.y = u.y0 + Math.sin(t / 600 + u.ph) * .04; g.rotation.z = Math.sin(t / 800 + u.ph) * .03; }
     if(u.rotor) u.rotor.rotation.y += dt * 18;
+    if(u.tail) u.tail.rotation.z += dt * 24;
     if(u.dish) u.dish.rotation.y += dt * 1.4;
   }
   for(let i = flyers.length - 1; i >= 0; i--){
