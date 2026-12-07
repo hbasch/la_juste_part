@@ -341,7 +341,7 @@ function start(round){
   print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
   say(round === 1 ? 'Ta pile d\'argent grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
   const picks = round === 1 ? `<div class="picks" id="picks">${FORTUNES.map(x => `<button type="button" class="pick${x.id === curF.id ? ' on' : ''}" data-id="${x.id}"><b>${x.rank}</b><span>${md(x.f)}</span><small>${x.sector}</small></button>`).join('')}</div>` : '';
-  const rules = `<p class="rules">Hypercars et hélicoptères : <b>à volonté</b>. Les yachts et les jets partent vite, le stock revient toutes les deux semaines. Un yacht <b>se revend</b>, seule sa décote compte. Une fête, elle, part en fumée.</p>`;
+  const rules = `<p class="rules">Hypercars et hélicoptères : <b>à volonté</b>. Les yachts et les jets partent vite, le stock revient toutes les deux à trois semaines. Un yacht <b>se revend</b>, seule sa décote compte. Une fête, elle, part en fumée.</p>`;
   $('ov').innerHTML = `<div class="card"><a class="small" href="../" style="color:#14228f;font-weight:800">← La Juste Part · tous les jeux</a><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
     ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie (${curF.rank})</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
     ${picks}
