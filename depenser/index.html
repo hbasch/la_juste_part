@@ -23,7 +23,7 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:0;right:0;top:0;background:var(--ink);color:var(--paper);padding:8px 12px 8px;display:grid;gap:4px}
 .row1{display:flex;justify-content:space-between;align-items:center;gap:10px;font:800 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#c9c5bb}
-.cal{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cal{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0}
 #mo{background:#ffd23f;color:var(--ink);padding:3px 10px;font:900 clamp(18px,3.2vw,26px)/1.1 Archivo,sans-serif;letter-spacing:.04em}
 #mo.pop{animation:mp .28s}@keyframes mp{40%{transform:scale(1.1);background:#fff}}
 #wk{white-space:nowrap;font:800 13px/1 Archivo,sans-serif;color:#e3ded2;letter-spacing:.03em;text-transform:none}
@@ -160,12 +160,12 @@ const W = 30, pad = (l, r) => l + ' '.repeat(Math.max(1, W - l.length - r.length
 // dl : délai de livraison en semaines (une commande occupe une place du carnet pendant ce temps)
 // up : entretien par an, en part du prix ; net : part réellement payée
 const ITEMS = [
-  {id: 'yacht', n: 'Superyacht', p: 400e6, k: 'd', up: .1, dc: .25, st: 2, rf: 4},
-  {id: 'jet', n: 'Jet privé', p: 70e6, k: 'd', up: .05, dc: .2, st: 3, rf: 3},
-  {id: 'orbite', n: 'Voyage en orbite', p: 50e6, k: 'd', st: 1, rf: 5},
-  {id: 'heli', n: 'Hélicoptère', p: 15e6, k: 'd', up: .05, dc: .2, st: 4, rf: 2},
-  {id: 'fete', n: 'Fête géante', p: 10e6, k: 'd', st: 3, rf: 1},
-  {id: 'car', n: 'Hypercar', p: 3e6, k: 'd', up: .03, dc: .1, st: 6, rf: 1},
+  {id: 'yacht', n: 'Superyacht', p: 400e6, k: 'd', up: .1, dc: .25, st: 4, rf: 2.5},
+  {id: 'jet', n: 'Jet privé', p: 70e6, k: 'd', up: .05, dc: .2, st: 5, rf: 2},
+  {id: 'orbite', n: 'Voyage en orbite', p: 50e6, k: 'd', st: 2, rf: 4},
+  {id: 'heli', n: 'Hélicoptère', p: 15e6, k: 'd', up: .05, dc: .2},
+  {id: 'fete', n: 'Fête géante', p: 10e6, k: 'd', st: 5, rf: 1},
+  {id: 'car', n: 'Hypercar', p: 3e6, k: 'd', up: .03, dc: .1},
   {id: 'mecenat', n: 'Don à une fondation', p: 100e6, k: 'd', net: .4, tag: 'Mécénat', hint: '60 % remboursés par l\'État', st: 2, rf: 3},
   {id: 'tableau', n: 'Tableau de maître', p: 150e6, k: 'p', r: .05},
   {id: 'immeuble', n: 'Immeuble à Paris', p: 200e6, k: 'p'},
@@ -341,7 +341,7 @@ function start(round){
   print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
   say(round === 1 ? 'Ta pile d\'argent grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
   const picks = round === 1 ? `<div class="picks" id="picks">${FORTUNES.map(x => `<button type="button" class="pick${x.id === curF.id ? ' on' : ''}" data-id="${x.id}"><b>${x.rank}</b><span>${md(x.f)}</span><small>${x.sector}</small></button>`).join('')}</div>` : '';
-  const rules = `<p class="rules">Le marché n'a que <b>quelques yachts et jets</b> à vendre : varie tes achats. Un yacht <b>se revend</b>, seule sa décote compte. Une fête, elle, part en fumée.</p>`;
+  const rules = `<p class="rules">Hypercars et hélicoptères : <b>à volonté</b>. Les yachts et les jets partent vite, le stock revient toutes les deux semaines. Un yacht <b>se revend</b>, seule sa décote compte. Une fête, elle, part en fumée.</p>`;
   $('ov').innerHTML = `<div class="card"><a class="small" href="../" style="color:#14228f;font-weight:800">← La Juste Part · tous les jeux</a><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
     ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie (${curF.rank})</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
     ${picks}
@@ -405,7 +405,7 @@ function end(){
     ${S.round === 1 ? '<button class="btn red" id="sh" type="button">Défier un ami</button><button class="btn" id="r2" type="button">Et avec l\'impôt plancher ?</button>' : '<a class="btn red" href="https://parismanifesto.world/#signer" target="_blank" rel="noopener">Signer le manifeste</a>'}
     <textarea class="copybox" id="box" hidden readonly aria-label="Texte à partager"></textarea>
     <button class="btn alt" id="r1" type="button">Rejouer</button>
-    <details><summary>Sources et hypothèses</summary><p class="small">Fortunes professionnelles (Challenges 2026) : 1re fortune, Bernard Arnault et famille (LVMH, 121,2 Md€) ; 4e fortune, Françoise Bettencourt Meyers et famille (L'Oréal, 69,7 Md€) ; Top 10, famille Dassault (27,7 Md€) ; Top 15, Vincent Bolloré et famille (10,8 Md€). Rendement : 4 % par an, hypothèse prudente ; le rapport Zucman pour le G20 donne environ 7,5 % en moyenne de long terme, net d'inflation. Impôt plancher : 2 % par an sur les fortunes de plus de 100 millions, impôts déjà payés déduits (non déduits ici, par prudence). Mécénat : réduction d'impôt de 60 % du don pour une entreprise, 66 % pour un particulier, dans certaines limites de plafond. Revente : un yacht, un jet ou un hélicoptère se revend ; on compte une perte de valeur à l'achat (25 % pour un yacht, 20 % pour un jet ou un hélicoptère, 10 % pour une voiture), ordre de grandeur. Stocks : en 2024, environ 23 yachts de plus de 70 m ont été livrés dans le monde (bases Boat International et SuperYacht) ; les carnets de commandes courent sur 2 à 3 ans. Les quantités en vente dans le jeu sont simplifiées. Entretien d'un yacht : 10 à 15 % de son prix par an ; château et île privée : ordres de grandeur (personnel, travaux, logistique). Placements : ils suivent le même rendement que le reste de la fortune (4 %), sauf l'art de premier plan, compté un peu au-dessus ; jets, hélicoptères et voitures : ordres de grandeur. Événements de Bourse (résultats, rachats d'actions, droits de douane, krach, baisse des taux) : situations fictives mais typiques, avec des variations de l'ordre de ce qu'on observe une année normale. Ils sont identiques pour tous les joueurs. SMIC net : environ 17 320 € par an (Observatoire des inégalités). Prix des objets : ordres de grandeur indicatifs (le record aux enchères pour un tableau est d'environ 450 millions de dollars). Le joueur incarne un niveau de fortune : aucune dépense réelle n'est attribuée à quiconque.</p></details></div>`;
+    <details><summary>Sources et hypothèses</summary><p class="small">Fortunes professionnelles (Challenges 2026) : 1re fortune, Bernard Arnault et famille (LVMH, 121,2 Md€) ; 4e fortune, Françoise Bettencourt Meyers et famille (L'Oréal, 69,7 Md€) ; Top 10, famille Dassault (27,7 Md€) ; Top 15, Vincent Bolloré et famille (10,8 Md€). Rendement : 4 % par an, hypothèse prudente ; le rapport Zucman pour le G20 donne environ 7,5 % en moyenne de long terme, net d'inflation. Impôt plancher : 2 % par an sur les fortunes de plus de 100 millions, impôts déjà payés déduits (non déduits ici, par prudence). Mécénat : réduction d'impôt de 60 % du don pour une entreprise, 66 % pour un particulier, dans certaines limites de plafond. Revente : un yacht, un jet ou un hélicoptère se revend ; on compte une perte de valeur à l'achat (25 % pour un yacht, 20 % pour un jet ou un hélicoptère, 10 % pour une voiture), ordre de grandeur. Stocks : en 2024, environ 23 yachts de plus de 70 m ont été livrés dans le monde (bases Boat International et SuperYacht) ; les carnets de commandes courent sur 2 à 3 ans. Les quantités en vente dans le jeu sont simplifiées et volontairement généreuses : un seul acheteur ne pourrait pas, en vrai, s'offrir une année de production mondiale. Entretien d'un yacht : 10 à 15 % de son prix par an ; château et île privée : ordres de grandeur (personnel, travaux, logistique). Placements : ils suivent le même rendement que le reste de la fortune (4 %), sauf l'art de premier plan, compté un peu au-dessus ; jets, hélicoptères et voitures : ordres de grandeur. Événements de Bourse (résultats, rachats d'actions, droits de douane, krach, baisse des taux) : situations fictives mais typiques, avec des variations de l'ordre de ce qu'on observe une année normale. Ils sont identiques pour tous les joueurs. SMIC net : environ 17 320 € par an (Observatoire des inégalités). Prix des objets : ordres de grandeur indicatifs (le record aux enchères pour un tableau est d'environ 450 millions de dollars). Le joueur incarne un niveau de fortune : aucune dépense réelle n'est attribuée à quiconque.</p></details></div>`;
   $('ov').hidden = false;
   if($('r2')) $('r2').onclick = () => start(2);
   if($('sh')) $('sh').onclick = async e => { const b = e.currentTarget, txt = S.share + S.url;

@@ -74,7 +74,8 @@ URL : https://hbasch.github.io/la_juste_part/depenser/ — **c'est la piste rete
 Hadrien a trouvé la version « carnet de commandes / scandale / holding » frustrante et irréaliste. Retirées. Il reste :
 
 - **Achats immédiats**, sans délai ni limite de commandes : on peut cliquer comme un fou.
-- **Stock du marché** : yacht 2 en vente (+1 toutes les 4 sem.), jet 3 (+1/3), orbite 1 (+1/5), hélico 4 (+1/2), fête 3 (+1/1), voiture 6 (+1/1), mécénat 2 (+1/3). Carte grisée « rupture » sinon. Placements illimités. Source : environ 23 yachts de plus de 70 m livrés dans le monde en 2024.
+- **Stock du marché (7 décembre, relevé pour garder le plaisir de cliquer partout)** : yacht 4 en vente (+1 toutes les 2,5 sem., soit jusqu'à 24 dans l'année), jet 5 (+1/2), orbite 2 (+1/4), fête 5 (+1/1), mécénat 2 (+1/3). Hypercar et hélicoptère : illimités. Placements illimités. Carte grisée « rupture » sinon. Les sources disent que ces quantités sont volontairement généreuses (environ 23 yachts de plus de 70 m livrés dans le monde en 2024). Test automatique à fond (~6,7 clics/s, dépenses les plus chères en priorité) sur la 1re fortune : on finit à +1,2 Md€, le message tient.
+- **Tampon « Oui, ce mode de vie est insoutenable. »** au 25e objet posé dans la scène (fusée, fête et don exclus), une fois par manche.
 - **Revente** : yacht, jet, hélico, voiture se revendent ; la fortune ne perd que la décote (25 %, 20 %, 20 %, 10 %). Fête et orbite sont perdus à 100 %, mécénat à 40 %.
 - **Rang** : calculé sur la part du rendement annuel « mangée » (perdu / (fortune × 4 %)). « Légende » seulement si la fortune baisse vraiment. En jouant à fond sur la 1re fortune, on finit environ +2 Md€ : c'est voulu, c'est le message. Les petites fortunes sont battables.
 - **Entretien** : yacht 10 %/an, jet et hélico 5 %, voiture 3 %, prélevé chaque semaine (source : 10 à 15 % pour un yacht).

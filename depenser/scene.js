@@ -394,7 +394,8 @@ function place(kind){
   if(kind === 'yacht' || kind === 'ile'){
     let best = [2.4 + Math.random() * 5.6, (Math.random() - .5) * 11], bestD = -1;
     const sea = things.filter(t => t.userData.kind === 'yacht' || t.userData.kind === 'ile');
-    for(let k = 0; k < 12; k++){
+    // on tire plusieurs points et on garde le plus éloigné des autres : la mer se remplit sans entassement
+    for(let k = 0; k < 40; k++){
       const c = [2.4 + Math.random() * 5.6, (Math.random() - .5) * 11];
       const d = sea.reduce((m, t) => Math.min(m, Math.hypot(t.position.x - c[0], t.position.z - c[1])), 99);
       if(d > bestD){ bestD = d; best = c; if(d >= 1.8) break; }
