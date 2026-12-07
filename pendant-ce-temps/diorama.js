@@ -142,7 +142,7 @@ function place(target, model, S){
 }
 const ANIM = {};
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-fetch('models/manifest.json').then(r => r.ok ? r.json() : []).then(list => list.forEach(name => {
+fetch('../models/manifest.json').then(r => r.ok ? r.json() : []).then(list => list.forEach(name => {
   const S = SLOTS[name]; if(!S) return;
   loader.loadAsync(`models/${name}.glb`).then(gltf => {
     if(S.many){ S.g().forEach((g, i) => place(g, i ? gltf.scene.clone(true) : gltf.scene, S)); return; }
