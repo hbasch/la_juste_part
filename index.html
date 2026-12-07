@@ -20,7 +20,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-stretch:78%;font-weight:800;line-height:1.02;letter-spacing:-.02em;text-wrap:balance;margin:0}
-p{margin:0 0 12px;max-width:62ch}
+p{margin:0 0 12px;max-width:62ch;text-wrap:pretty}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .sitenav{background:var(--blue);border-bottom:3px solid var(--red)}
 .sitenav .wrap{display:flex;align-items:center;gap:4px;padding-top:6px;padding-bottom:6px;flex-wrap:wrap}
@@ -37,14 +37,18 @@ a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 
 /* l'affiche */
 .hero{padding-block:clamp(28px,5vw,64px)}
-.hero .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-h1{font-size:clamp(38px,6.4vw,72px);max-width:15ch}
-.lede{font-size:clamp(18px,2vw,21px);max-width:44ch;margin-top:16px}
+.hero .wrap{display:grid;gap:26px;grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "fig" "pitch"}
+.txt{grid-area:txt}.fig{grid-area:fig}.pitch{grid-area:pitch}
+h1{font-size:clamp(40px,6vw,70px);max-width:13ch}
+.lede{font-size:clamp(19px,2.1vw,23px);line-height:1.45;max-width:30ch;margin-top:18px}
+.lede b{font-weight:800}.lede b.r{color:var(--red)}
+.pitch{padding-top:18px;border-top:2px solid var(--ink);max-width:40ch}
+.pitch p{font-size:17px;line-height:1.5;margin:0 0 16px}
 .face{background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);display:grid;grid-template-columns:1fr 1fr}
 .face div{padding:18px 16px 16px}
 .face div+div{border-left:2px solid var(--ink)}
 .face .n{display:block;white-space:nowrap;font:clamp(56px,9vw,92px)/.85 VT323,monospace}
-.face .n i{font-style:normal;font-size:.5em}
+.face .n i{font-style:normal;font-size:.5em;margin-left:.06em}
 .face .eux .n{color:var(--red)}
 .face small{display:block;font:600 14px/1.3 Archivo,sans-serif;color:var(--mute);margin-top:8px}
 .face b{display:block;font:800 13px/1.2 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
@@ -89,7 +93,8 @@ h1{font-size:clamp(38px,6.4vw,72px);max-width:15ch}
 .foot a{color:var(--ink)}
 
 @media(min-width:820px){
-  .hero .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:48px}
+  .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"txt fig" "pitch fig";column-gap:56px;row-gap:26px}
+  .txt{align-self:end}.fig{align-self:center}.pitch{align-self:start}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
   .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
   .after .wrap{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -101,17 +106,21 @@ h1{font-size:clamp(38px,6.4vw,72px);max-width:15ch}
 
 <header class="hero">
   <div class="wrap">
-    <div>
+    <div class="txt">
       <p class="kicker">Impôt plancher sur les très grandes fortunes</p>
       <h1>Au sommet, le taux d'impôt baisse.</h1>
-      <p class="lede">Les 0,1 % les plus aisés paient 46 % de leur revenu en impôts. Les milliardaires, 26 %. Deux jeux courts pour voir leur fortune grossir toute seule, et ce que changerait un impôt plancher de 2 %.</p>
+      <p class="lede">Les 0,1 % les plus aisés paient <b>46 %</b> de leur revenu en impôts.<br>Les milliardaires, <b class="r">26 %</b>.</p>
     </div>
-    <div>
+    <div class="fig">
       <div class="face" role="img" aria-label="Taux global d'imposition : 46 % pour les 0,1 % les plus aisés, 26 % pour les milliardaires">
-        <div><b>Les 0,1 % les plus aisés</b><span class="n">46<i> %</i></span><small>de leur revenu, tous impôts compris</small></div>
-        <div class="eux"><b>Les milliardaires</b><span class="n">26<i> %</i></span><small>de leur revenu, tous impôts compris</small></div>
+        <div><b>Les 0,1 % les plus aisés</b><span class="n">46<i>%</i></span><small>de leur revenu, tous impôts compris</small></div>
+        <div class="eux"><b>Les milliardaires</b><span class="n">26<i>%</i></span><small>de leur revenu, tous impôts compris</small></div>
       </div>
       <p class="face-note">Tous les impôts payés, y compris par leurs sociétés, rapportés à leur revenu. Source : <a href="https://www.ipp.eu/wp-content/uploads/2023/09/Note_IPP_92-OLD.pdf" target="_blank" rel="noopener">Institut des politiques publiques, note n° 92</a> (2023, données 2016).</p>
+    </div>
+    <div class="pitch">
+      <p>Deux jeux courts pour voir leur fortune grossir toute seule, et ce que changerait un impôt plancher de 2 %.</p>
+      <a class="btn" href="#jeux">Choisir un jeu ↓</a>
     </div>
   </div>
 </header>
