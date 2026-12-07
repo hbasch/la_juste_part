@@ -37,9 +37,9 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .glow{position:absolute;z-index:1;left:var(--wx,50%);top:var(--wy,30%);width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle,#ffe08a 0 28%,rgba(255,196,80,.55) 42%,transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .5s;pointer-events:none}.lit .glow{opacity:1}
 .tint{position:absolute;inset:0;background:var(--tint,#efe6d0);mix-blend-mode:multiply}
 .where{position:absolute;left:0;bottom:0;z-index:2;background:var(--ink);color:var(--paper);font:800 10px/1.4 Archivo,sans-serif;padding:2px 6px;text-transform:uppercase;letter-spacing:.04em}
-.zzh{position:absolute;z-index:2;right:14%;top:22%;font:800 15px/1 Archivo,sans-serif;color:#fff;opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.zzh{position:absolute;z-index:2;right:20%;top:34%;font:800 15px/1 Archivo,sans-serif;color:#fff;opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .zzh i{font-style:normal;position:relative;top:-6px}.zzh b{position:relative;top:-13px;font-size:18px}
-.toi .zzh{right:auto;left:12%;top:30%}
+.toi .zzh{right:auto;left:9%;top:44%}
 .sleep .zzh{opacity:1}
 .col{display:flex;flex-direction:column;padding:6px 8px 0;background:#d5d0c3;overflow:hidden}
 .lab{display:flex;align-items:baseline;gap:5px;margin:0 0 4px;font:800 12px/1.2 Archivo,sans-serif;text-transform:uppercase}
@@ -106,6 +106,8 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 .sitenav a{color:#fff;text-decoration:none;font:700 13px Archivo,sans-serif;padding:6px 8px}
 .sitenav .brand{font-weight:800;font-stretch:78%;font-size:17px;margin-right:auto;padding-left:0}
 .sitenav a[aria-current]{text-decoration:underline;text-underline-offset:3px}
+.sitenav a{white-space:nowrap}
+@media(max-width:420px){.sitenav div{padding:6px 6px}.sitenav a{padding:6px 5px;font-size:12.5px}.sitenav .brand{font-size:15px}}
 .foot{max-width:430px;margin:0 auto;padding:16px 12px 28px;font-size:13px;color:#444}
 .foot a{color:var(--ink)}
 @media (min-width:900px){
@@ -215,12 +217,13 @@ const setScene = h => {
 };
 
 // ---------- le tapis ----------
+// colis vus de trois quarts : carton scotché, enveloppe à bulles, tube, carton fragile, colis blanc
 const ICON = [
-  '<rect x="8" y="16" width="48" height="36" fill="#c8a06a" stroke="#7a5a2c" stroke-width="2"/><rect x="28" y="16" width="8" height="36" fill="#e8d3a8"/><path d="M12 44h2M15 44h1M17 44h3M21 44h1" stroke="#111" stroke-width="5"/>',
-  '<rect x="14" y="26" width="36" height="26" fill="#b88a50" stroke="#6b4d24" stroke-width="2"/><path d="M14 34H50" stroke="#6b4d24" stroke-width="2"/><rect x="34" y="40" width="12" height="8" fill="#fff"/>',
-  '<rect x="8" y="18" width="48" height="34" fill="#9c7444"/><path d="M8 26H56M8 36H56M8 46H56" stroke="#6b4d24" stroke-width="2"/>',
-  '<rect x="4" y="30" width="56" height="16" rx="8" fill="#d8d2c4" stroke="#8a8478" stroke-width="2"/><rect x="24" y="33" width="14" height="10" fill="#fff"/>',
-  '<path d="M14 22 Q32 10 50 22 L54 52 H10Z" fill="#e9e4d8" stroke="#8a8478" stroke-width="2"/><rect x="24" y="34" width="16" height="10" fill="#fff" stroke="#8a8478"/>'
+  "<g stroke=\"#1c1d20\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M6 28H40V58H6Z\" fill=\"#c68d52\"/><path d=\"M40 28L58 17V47L40 58Z\" fill=\"#9b6631\"/><path d=\"M6 28L24 17H58L40 28Z\" fill=\"#dfb47e\"/><path d=\"M20 28L38 17H44L26 28Z\" fill=\"#f1dfb3\"/><path d=\"M20 28H26V37H20Z\" fill=\"#f1dfb3\"/><rect x=\"9\" y=\"41\" width=\"22\" height=\"13\" fill=\"#fff\"/></g><path d=\"M12.0 44v7M13.6 44v7M14.6 44v7M16.6 44v7M18.0 44v7M19.2 44v7M21.4 44v7M22.6 44v7M24.6 44v7M25.8 44v7M27.8 44v7\" stroke=\"#1c1d20\" stroke-width=\"1\"/>",
+  "<g transform=\"rotate(-8 32 37)\" stroke=\"#1c1d20\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"20\" width=\"56\" height=\"32\" rx=\"2\" fill=\"#efcb6c\"/><path d=\"M4 27H60\" fill=\"none\"/><path d=\"M4 20H60V27H4Z\" fill=\"#dcb14a\"/><rect x=\"20\" y=\"32\" width=\"28\" height=\"15\" fill=\"#fff\"/><path d=\"M24 36H44M24 40H40M24 44H36\" stroke-width=\"1.3\"/><rect x=\"50\" y=\"31\" width=\"6\" height=\"8\" fill=\"#c4001a\" stroke-width=\"1.2\"/></g>",
+  "<g transform=\"rotate(-12 32 37)\" stroke=\"#1c1d20\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M8 27H51V47H8A6 10 0 0 1 8 27Z\" fill=\"#c48a4c\"/><path d=\"M14 27V47M45 27V47\" stroke-width=\"1.2\" opacity=\".6\"/><rect x=\"19\" y=\"31\" width=\"20\" height=\"12\" fill=\"#fff\"/><ellipse cx=\"51\" cy=\"37\" rx=\"6\" ry=\"10\" fill=\"#f3f1ea\"/><ellipse cx=\"51\" cy=\"37\" rx=\"2.6\" ry=\"5\" fill=\"#d9d5ca\" stroke-width=\"1.2\"/></g><path d=\"M21.5 34v6M23.1 34v6M24.1 34v6M26.1 34v6M27.5 34v6M28.7 34v6M30.9 34v6M32.1 34v6M34.1 34v6M35.3 34v6\" stroke=\"#1c1d20\" stroke-width=\"1\"/>",
+  "<g stroke=\"#1c1d20\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M12 22H38V58H12Z\" fill=\"#c68d52\"/><path d=\"M38 22L54 12V48L38 58Z\" fill=\"#9b6631\"/><path d=\"M12 22L28 12H54L38 22Z\" fill=\"#dfb47e\"/><path d=\"M22 22L38 12H44L28 22Z\" fill=\"#f1dfb3\"/><rect x=\"15\" y=\"29\" width=\"20\" height=\"21\" fill=\"#c4001a\"/></g><g stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M20 33H30L28.5 39Q25 42 21.5 39Z\" fill=\"#fff\"/><path d=\"M25 41V46M21.5 46.5H28.5\"/></g><path d=\"M46 40V31M43.5 33.5L46 31L48.5 33.5\" stroke=\"#1c1d20\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+  "<g stroke=\"#1c1d20\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M5 36H41V56H5Z\" fill=\"#ece8df\"/><path d=\"M41 36L59 26V46L41 56Z\" fill=\"#c3beb2\"/><path d=\"M5 36L23 26H59L41 36Z\" fill=\"#f8f6f0\"/><path d=\"M19 36L37 26H43L25 36Z\" fill=\"#2b4fc6\"/><path d=\"M19 36H25V56H19Z\" fill=\"#2b4fc6\"/><rect x=\"28\" y=\"40\" width=\"11\" height=\"12\" fill=\"#fff\" stroke-width=\"1.3\"/></g><path d=\"M29.5 43v6M31.1 43v6M32.1 43v6M34.1 43v6M35.5 43v6M36.7 43v6\" stroke=\"#1c1d20\" stroke-width=\"1\"/>"
 ];
 const beep = () => { try{ S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = S.ac.createOscillator(), g = S.ac.createGain(); o.frequency.value = 1850; o.type = 'square'; g.gain.value = .05; o.connect(g); g.connect(S.ac.destination); o.start(); o.stop(S.ac.currentTime + .08); }catch(e){} };
 const say = t => { const b = $('boss'); if(!b) return; b.textContent = t; b.classList.add('on'); clearTimeout(S.bt); S.bt = setTimeout(() => b.classList.remove('on'), 1800); };
