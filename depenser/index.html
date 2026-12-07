@@ -142,6 +142,7 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
   </div>
 </div>
 <div class="ov" id="ov"></div>
+<script src="../sons.js"></script>
 <script>
 {
 const R = .04, YEAR = 52, SMIC = 17320;
@@ -200,7 +201,8 @@ const fresh = () => ({objs: 0, spent: 0, placed: 0, extra: 0, taxed: false, n: 0
 const V = (fn, ...a) => { try{ if(window.V3 && window.V3[fn]) window.V3[fn](...a); }catch(e){} };
 const print = (t, c) => { const d = document.createElement('div'); d.textContent = t; if(c) d.className = c; $('rc').append(d); while($('rc').children.length > 40) $('rc').firstChild.remove(); const p = $('rc').parentElement; if(p) p.scrollTop = p.scrollHeight; };
 const tone = (f, d, at = 0) => { try{ S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = S.ac.createOscillator(), g = S.ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .035; o.connect(g); g.connect(S.ac.destination); o.start(S.ac.currentTime + at); o.stop(S.ac.currentTime + at + d); }catch(e){} };
-const kaching = () => { tone(1320, .06); tone(1760, .1, .06); };
+const son = (n, ...a) => { if(window.SON) SON[n](...a); };
+const kaching = it => son('achat', it.v || it.id, it.k === 'p');
 const say = html => { $('note').innerHTML = html; };
 // au-delà de TROP objets dans la scène, un tampon rappelle que ce train de vie est insoutenable (une fois par manche)
 const TROP = 25;
@@ -208,7 +210,7 @@ const insoutenable = () => {
   const e = $('stamp');
   const dev = matchMedia('(pointer: coarse)').matches ? 'Ton téléphone rame' : 'Ton ordinateur rame';
   e.innerHTML = `<span>${dev} avec tous ces objets ? C'est normal :</span><b>ce mode de vie est insoutenable.</b>`;
-  e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); tone(98, .25);
+  e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); son('tampon');
 };
 const blink = id => { const e = $(id); if(!e) return; e.classList.remove('blink'); void e.offsetWidth; e.classList.add('blink'); };
 
@@ -240,7 +242,7 @@ function order(it, b){
   if(it.st){
     const n = S.stk[it.id] ?? it.st;
     if(n <= 0){
-      tone(140, .12);
+      son('rupture');
       if(!S.taughtS[it.id]){ S.taughtS[it.id] = true; say(`Plus de <b>${it.n.toLowerCase()}</b> à vendre pour l'instant : le marché n'en a pas des centaines. Le prochain arrive bientôt, achète autre chose en attendant.`); }
       return false;
     }
@@ -248,7 +250,7 @@ function order(it, b){
   }
   S.n++; S.cnt[it.id] = (S.cnt[it.id] || 0) + 1;
   if(b) b.querySelector('.n').textContent = '×' + S.cnt[it.id];
-  kaching();
+  kaching(it);
   const cost = it.p * (it.net || 1) * (it.dc || 1);
   if(it.k === 'd'){
     S.F -= cost; S.spent += cost;
@@ -278,13 +280,13 @@ function event(e){
   if(e.t === 'auto'){
     let txt = e.txt;
     if(e.f){ const d = S.F * e.f; S.F += d; print(pad(e.title.toUpperCase().slice(0, 18), (d > 0 ? '+' : '-') + md(d)), d > 0 ? '' : 'blue'); }
-    box.innerHTML = `<b>${e.title}</b><span>${txt}</span>`; box.hidden = false; tone(e.f > 0 ? 600 : 300, .12);
+    box.innerHTML = `<b>${e.title}</b><span>${txt}</span>`; box.hidden = false; son(e.f > 0 ? 'hausse' : 'baisse');
     clearTimeout(S.evT); S.evT = setTimeout(close, 3200);
     return;
   }
   const btns = `<button type="button" class="evb red" id="evy">Acheter · ${md(e.item.p)}</button><button type="button" class="evb" id="evn">Passer</button>`;
   box.innerHTML = `<b>${e.title}</b><span>${e.txt}</span><div class="evbs">${btns}</div><i class="evt" style="animation-duration:${e.dur}s"></i>`;
-  box.hidden = false; tone(880, .08); tone(1100, .08, .1);
+  box.hidden = false; son('alerte');
   S.flash = {e, until: S.t + e.dur};
   $('evy').onclick = () => { if(order(e.item)) close(); };
   $('evn').onclick = close;
@@ -304,7 +306,7 @@ function loop(t){
     if(S.flash && S.t >= S.flash.until){ $('ev').hidden = true; S.flash = null; }
     if(S.round === 2 && !S.taxed && S.t >= YEAR - .6){
       const tax = curF.f * .02;
-      S.taxed = true; S.F -= tax; tone(220, .3); V('tax');
+      S.taxed = true; S.F -= tax; son('impot'); V('tax');
       print('*'.repeat(W), 'red'); print(pad('IMPÔT PLANCHER 2 %', '-' + md(tax)), 'red'); print('*'.repeat(W), 'red');
       say(`<b>Impôt plancher : −${md(tax)}.</b>`);
     }
@@ -362,9 +364,10 @@ function start(round){
   if($('duel')) $('duel').onclick = hostDuel;
   if(D.on && round === 1){ $('go').textContent = D.host ? 'Lancer le duel' : 'En attente de ton ami…'; $('go').disabled = !D.host || !D.conn; }
 }
-function launch(){ $('ov').hidden = true; S.run = true; S.lt = 0; tone(880, .08); }
+function launch(){ $('ov').hidden = true; S.run = true; S.lt = 0; son('depart'); }
 
 function end(){
+  son('cloche');
   const F0 = curF.f, TAX = F0 * .02;
   const d = S.F - F0, richer = d > 0, ys = (S.cnt.yacht || 0) + (S.cnt.mega || 0), need = Math.ceil(F0 * R / 100e6);
   const ysTxt = ys === 1 ? '1 superyacht' : `${ys} superyachts`;

@@ -159,6 +159,7 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
   <p><b>La Juste Part</b> est un collectif citoyen indépendant. Il n'est lié à aucun parti, ni au collectif signataire du manifeste <i>Contre l'oligarchie internationale</i>.</p>
   <p>Pour répondre aux objections (exil fiscal, outil de travail, ruissellement…), voir <a href="../reponses/">Ils disent… Vous répondez</a> : neuf réponses courtes et sourcées.</p>
 </footer>
+<script src="../sons.js"></script>
 <script>
 {
 const W = 26, WP = 32, FORT = 121.2e9, YEAR = FORT * .075, DAY = YEAR / 365, HOUR = DAY / 24, PSEC = HOUR / 3600, PAYH = 9.5, PAY = 66.5, TAX = FORT * .02;
@@ -225,7 +226,8 @@ const ICON = [
   "<g stroke=\"#1c1d20\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M12 22H38V58H12Z\" fill=\"#c68d52\"/><path d=\"M38 22L54 12V48L38 58Z\" fill=\"#9b6631\"/><path d=\"M12 22L28 12H54L38 22Z\" fill=\"#dfb47e\"/><path d=\"M22 22L38 12H44L28 22Z\" fill=\"#f1dfb3\"/><rect x=\"15\" y=\"29\" width=\"20\" height=\"21\" fill=\"#c4001a\"/></g><g stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M20 33H30L28.5 39Q25 42 21.5 39Z\" fill=\"#fff\"/><path d=\"M25 41V46M21.5 46.5H28.5\"/></g><path d=\"M46 40V31M43.5 33.5L46 31L48.5 33.5\" stroke=\"#1c1d20\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
   "<g stroke=\"#1c1d20\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M5 36H41V56H5Z\" fill=\"#ece8df\"/><path d=\"M41 36L59 26V46L41 56Z\" fill=\"#c3beb2\"/><path d=\"M5 36L23 26H59L41 36Z\" fill=\"#f8f6f0\"/><path d=\"M19 36L37 26H43L25 36Z\" fill=\"#2b4fc6\"/><path d=\"M19 36H25V56H19Z\" fill=\"#2b4fc6\"/><rect x=\"28\" y=\"40\" width=\"11\" height=\"12\" fill=\"#fff\" stroke-width=\"1.3\"/></g><path d=\"M29.5 43v6M31.1 43v6M32.1 43v6M34.1 43v6M35.5 43v6M36.7 43v6\" stroke=\"#1c1d20\" stroke-width=\"1\"/>"
 ];
-const beep = () => { try{ S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = S.ac.createOscillator(), g = S.ac.createGain(); o.frequency.value = 1850; o.type = 'square'; g.gain.value = .05; o.connect(g); g.connect(S.ac.destination); o.start(); o.stop(S.ac.currentTime + .08); }catch(e){} };
+const son = (n, ...a) => { if(window.SON) SON[n](...a); };
+const beep = () => son('scan');
 const say = t => { const b = $('boss'); if(!b) return; b.textContent = t; b.classList.add('on'); clearTimeout(S.bt); S.bt = setTimeout(() => b.classList.remove('on'), 1800); };
 const zone = () => { const bw = $('belt').clientWidth; return [bw / 2 - 40, bw / 2 + 40, bw]; };
 const scanIt = it => {
@@ -257,7 +259,7 @@ const beltStep = (dt, t) => {
     if(it.done) return;
     if(it.drag){ if(it.x + 64 > a && it.x < z) scanIt(it); return; }
     it.x += sp * dt; it.el.style.left = it.x + 'px';
-    if(it.x > bw){ it.done = true; it.el.remove(); S.missed++; say('Colis raté !'); }
+    if(it.x > bw){ it.done = true; it.el.remove(); S.missed++; say('Colis raté !'); son('rate'); }
   });
   S.items = S.items.filter(i => !i.done);
   if(t - S.lastScan > 4000 && t - (S.lb || 0) > 4500){ S.lb = t; say('On accélère !'); }
@@ -268,13 +270,14 @@ const endHour = () => {
   const h = S.h, k = kind(h), earn = k === 'work' ? PAYH : 0;
   print(his, pad(`${p2(h)}H ${hisWord(h)}`, '+' + eu(HOUR)));
   print(mine, pad(`${p2(h)}H ${myWord(h)}`, earn ? '+' + eu(earn) : '0,00'), earn ? '' : 'fade');
-  S.gained += HOUR; S.pay += earn; if(earn) S.paid++;
+  S.gained += HOUR; S.pay += earn; if(earn) S.paid++; son('imprime'); son('pieces');
   cl.children[h].className = 'on'; ct.children[h].className = earn ? 'on' : 'zero';
   $('nl').textContent = (h + 1) + ' h'; $('nt').textContent = S.paid + ' h';
   S.h++; S.ht = 0;
   if(S.h >= 24) return endDay();
   const nk = kind(S.h);
   if(k === 'work' && nk !== 'work') clearBelt();
+  if((k === 'work') !== (nk === 'work')) son('pointeuse');
   if(nk === 'work') S.lastScan = performance.now();
   setScene(S.h); $('msg').textContent = nb(MSG(S.h)); $('belt').classList.toggle('off', nk !== 'work');
 };
@@ -291,7 +294,7 @@ const afterStep = (dt, t) => {
   S.ht += dt * (S.boost > 0 ? 8 : .8);
   showClock(S.h + Math.min(S.ht, .99));
   if(t > S.flash) $('hg').textContent = '+' + nf(S.gained + HOUR * Math.min(1, S.ht)) + ' €';
-  if(S.ht >= 1){ S.ht -= 1; const h = S.h % 24; print(his, pad(`${p2(h)}H ${hisWord(h)}`, '+' + eu(HOUR))); S.gained += HOUR; S.h++; setScene(S.h); }
+  if(S.ht >= 1){ S.ht -= 1; const h = S.h % 24; print(his, pad(`${p2(h)}H ${hisWord(h)}`, '+' + eu(HOUR))); son('imprime'); S.gained += HOUR; S.h++; setScene(S.h); }
 };
 // jour, crépuscule et nuit sur les photos : une teinte qui suit la hauteur du soleil
 const NIGHT = [96, 116, 182], DAYC = [239, 230, 208], DUSK = [242, 150, 90];
@@ -325,7 +328,7 @@ function startDay(){
 }
 function endDay(){
   S.mode = 'after'; S.ht = 0; clearBelt();
-  print(mine, line('=')); print(mine, ctr('FIN DE LA JOURNEE'));
+  son('cloche'); print(mine, line('=')); print(mine, ctr('FIN DE LA JOURNEE'));
   print(his, line('=')); print(his, ctr('LE LENDEMAIN'));
   setScene(24);
   const secs = PAY / PSEC;
@@ -340,6 +343,7 @@ function pari(){
   set(`<p class="cap">${nb('Leurs impôts')}<small>${nb('Tous impôts compris, les 0,1 % des foyers les plus aisés paient 46 % de leurs revenus. Et les milliardaires, à ton avis ?')}</small></p>
   <div class="guess"><button class="btn alt" type="button" data-g="plus">Plus de 46 %</button><button class="btn alt" type="button" data-g="pareil">Autour de 46 %</button><button class="btn alt" type="button" data-g="moins">Moins de 46 %</button></div>`);
   document.querySelectorAll('.guess .btn').forEach(b => b.onclick = () => {
+    son(b.dataset.g === 'moins' ? 'bon' : 'faux');
     set(`<p class="cap">${nb(b.dataset.g === 'moins' ? 'Bien vu. Mais autant ?' : 'Raté.')}<small>${nb('Institut des politiques publiques, données fiscales 2016, tous impôts compris, y compris l\'impôt sur les sociétés de leurs entreprises.')}</small></p>
     ${receipt([C('TAUX D\'IMPOSITION'), L('='), P('0,1 % LES PLUS AISES', '46 %'), [P('MILLIARDAIRES', '26 %'), 'red'], L(), 'COMMENT ? LEUR ARGENT RESTE DANS', 'LEUR HOLDING. CE N\'EST PAS UN', 'REVENU : PAS D\'IMPOT SUR LE', 'REVENU. TOUT EST LEGAL.', L(), 'IMPOTS PERSONNELS SEULEMENT :', P(' FOYER A 170 000 EUR/AN', '35 %'), [P(' LES 378 PLUS RICHES', '2 %'), 'red']])}
     <button class="btn" id="go" type="button">${nb('Et si on changeait la règle ?')}</button>`);
@@ -354,7 +358,7 @@ function loi(){
   <div class="keys">${['7','8','9','×','4','5','6','−','1','2','3','+'].map(k => `<button class="key${/[×−+]/.test(k) ? ' fn' : ''}" type="button" disabled tabindex="-1">${k}</button>`).join('')}<button class="key big2" id="k2" type="button">LOI IMPÔT PLANCHER</button></div>
   <div class="drawer" id="drw"><i></i></div></div>`);
   $('k2').onclick = () => {
-    $('k2').disabled = true; beep(); setTimeout(beep, 140);
+    $('k2').disabled = true; son('caisse');
     $('regd').textContent = '-2 424 000 000'; $('drw').classList.add('open');
     print(his, line('*')); print(his, 'IMPOT PLANCHER 2 %', 'red'); print(his, pad('', '-2 424 000 000 EUR'), 'red'); print(his, line('*'));
     S.flash = performance.now() + 1800; $('hg').textContent = '−2,42 Md€';

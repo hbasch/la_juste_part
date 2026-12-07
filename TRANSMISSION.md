@@ -90,6 +90,10 @@ Hadrien a trouvé la version « carnet de commandes / scandale / holding » frus
 
 Pistes réalistes non appliquées : payer en vendant des actions (flat tax 30 % sur la plus-value) ou en empruntant contre ses actions.
 
+## Sons (7 décembre)
+
+`sons.js` à la racine, partagé par les deux jeux : sons synthétisés à la volée en Web Audio (aucun fichier), passés dans un compresseur. Pendant ce temps : bip de scanner, buzzer colis raté, imprimante et pièces à chaque heure, pointeuse au début et à la fin du service, cloche de fin de journée, bon/faux au pari, caisse enregistreuse pour la loi. Défi : « ka-ching » à chaque achat plus un bruit par objet (corne de yacht, souffle de jet, pales d'hélico, moteur de voiture, pétards, fusée, carillon du don), coup de tampon pour les placements et pour « insoutenable », hausse/baisse de Bourse, alerte d'offre flash, caisse pour l'impôt, cloche de fin d'année. Chaque son a un délai minimal pour les clics en rafale.
+
 ## 5. Faits et sources (à garder exacts)
 
 | Fait | Source |
