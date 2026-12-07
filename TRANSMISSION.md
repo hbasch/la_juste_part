@@ -21,13 +21,14 @@
 
 | Chemin | Rôle |
 |---|---|
-| `index.html` | Page d'accueil = le jeu « Pendant ce temps » (tout le HTML, CSS et JS du jeu, sauf la 3D) |
-| `diorama.js` | Scènes 3D du jeu (three.js 0.170 via import map jsdelivr) |
+| `index.html` | Page d'accueil (7 décembre) : constat 46 % / 26 %, choix entre les 2 jeux, concept en 3 temps |
+| `pendant-ce-temps/index.html` | Le jeu « Pendant ce temps » (tout le HTML, CSS et JS du jeu, sauf la 3D) |
+| `pendant-ce-temps/diorama.js` | Scènes 3D du jeu (three.js 0.170 via import map jsdelivr) |
 | `models/manifest.json` | Liste (vide) de modèles `.glb` qui remplaceraient les formes 3D (voir `SLOTS` dans `diorama.js`) |
 | `reponses/index.html` | « Ils disent… Vous répondez » : 9 réponses sourcées aux objections |
 | `site.css` | Styles de la page Réponses |
-| `depenser/index.html` + `depenser/scene.js` | Prototype « Qui arrivera à dépenser ? » (page non liée, `noindex`) |
-| `jeu.html`, `reponses.html` | Redirections des anciennes adresses |
+| `depenser/index.html` + `depenser/scene.js` | Défi « Qui arrivera à dépenser ? » (lié depuis l'accueil) |
+| `jeu.html`, `reponses.html` | Redirections des anciennes adresses (`jeu.html` renvoie vers `pendant-ce-temps/`) |
 | `cagnotte.html`, `excuses.html`, `quart-dheure.html`, `train-de-vie.html`, `solutions.html` | Anciennes pages, retirées de la navigation (gardées, pas supprimées) |
 
 Navigation du site : « Le jeu », « Réponses », « Signer » (lien vers le manifeste).
