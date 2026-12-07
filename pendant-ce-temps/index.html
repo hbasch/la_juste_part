@@ -392,5 +392,10 @@ intro();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="diorama.js"></script>
+<script>
+// Bouton « retour » du navigateur ou du téléphone : toujours vers l'accueil de La Juste Part,
+// même quand on arrive par un lien partagé (sinon le retour ne mène nulle part).
+try{ history.replaceState({accueil: true}, ''); history.pushState({jeu: true}, ''); addEventListener('popstate', e => { if(e.state && e.state.accueil) location.replace('../'); }); }catch(e){}
+</script>
 </body>
 </html>
