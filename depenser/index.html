@@ -32,6 +32,7 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .delta{font:20px/1 VT323,monospace;display:flex;flex-wrap:wrap;gap:4px 14px}.opp{color:#ffd23f}.code{font:44px/1 VT323,monospace;letter-spacing:.12em;text-align:center;background:var(--paper);border:2px solid var(--ink);padding:6px}.pos{color:#ff5a4f}.neg{color:#7dff8a}
 .timer{height:8px;background:#3a3c40;position:relative}.timer i{position:absolute;left:0;top:0;bottom:0;background:#ffd23f;width:0}
+.row1 .cal{margin-left:auto}.muteslot{display:flex;margin-left:10px}.muteslot:empty{display:none}.muteslot .ljp-mute.innav{border-color:#1c1d20;box-shadow:2px 2px 0 #c4001a}
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;font:800 10px/1.25 Archivo,sans-serif;text-align:center;color:#7a7d84}
 .months b{font-weight:800;padding:1px 0;border-top:2px solid #3a3c40}
 .months b.past{color:#c9c5bb;border-color:#ffd23f}
@@ -125,7 +126,7 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
   <div class="stage">
     <canvas id="c" aria-label="Ta fortune en billets et tout ce que tu achètes"></canvas>
     <div class="hud">
-      <div class="row1"><span id="who">Ta fortune · 1re fortune de France</span><span class="cal"><span id="mo">JANVIER</span><span id="wk">Semaine 0 / 52</span></span></div>
+      <div class="row1"><span id="who">Ta fortune · 1re fortune de France</span><span class="cal"><span id="mo">JANVIER</span><span id="wk">Semaine 0 / 52</span></span><span data-mute-slot class="muteslot"></span></div>
       <div class="fort" id="fort">121 200 000 000 €</div>
       <div class="delta">Depuis le départ : <span id="dl">0 €</span><span id="opp" class="opp" hidden></span></div>
       <div class="timer"><i id="bar"></i></div>

@@ -111,16 +111,20 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 .foot{max-width:430px;margin:0 auto;padding:16px 12px 28px;font-size:13px;color:#444}
 .foot a{color:var(--ink)}
 @media (min-width:900px){
-.app{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"top top" "lui panel" "toi panel" "fill panel"}
+.app{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"top top" "lui panel" "toi panel" "fill fill"}
 .top{grid-area:top;padding:12px 18px;gap:24px}.clock{font-size:68px}.clock small{font-size:13px}
 .bars{font-size:13px}.cells{height:18px}.bl{grid-template-columns:34px 1fr 44px}.bl em{font-size:24px}
 .lui{grid-area:lui}.toi{grid-area:toi}
-.row{height:max(270px,calc((100vh - 160px) / 2));grid-template-columns:52% 1fr}
+.row{height:max(270px,calc((100vh - 205px) / 2));grid-template-columns:52% 1fr}
 .lab{font-size:15px}.tot{font-size:30px}.where{font-size:12px}
 .zzh{font-size:22px}.zzh b{font-size:28px}
 .panel{grid-area:panel;border-left:2px solid var(--ink);padding:18px}
 .cap{font-size:18px}.cap small{font-size:15px}
 .belt{height:130px}
+.panel.day{justify-content:flex-end;padding-bottom:22px}
+.panel.day .hint{order:1;margin-bottom:auto}.panel.day .belt{order:2}
+.panel.day .belt{height:140px}
+.panel.day .belt::before{content:'◀ ta carte de pointage';position:absolute;left:8px;top:6px;z-index:2;font:800 11px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffd23f}
 .sitenav div,.foot{max-width:1180px}
 }
 </style>
@@ -324,10 +328,11 @@ function startDay(){
   set(`<p class="cap" id="msg"></p>
   <div class="belt off" id="belt"><div class="scan" id="scan"></div><span class="pop" id="pop">BIP</span><span class="boss" id="boss"></span></div>
   <p class="hint">${nb('Au clavier : barre espace pour scanner le colis suivant.')}</p>`);
+  $('panel').classList.add('day');
   S.mode = 'day'; S.lt = 0; setScene(0); $('msg').textContent = nb(MSG(0));
 }
 function endDay(){
-  S.mode = 'after'; S.ht = 0; clearBelt();
+  S.mode = 'after'; S.ht = 0; clearBelt(); $('panel').classList.remove('day');
   son('cloche'); print(mine, line('=')); print(mine, ctr('FIN DE LA JOURNEE'));
   print(his, line('=')); print(his, ctr('LE LENDEMAIN'));
   setScene(24);

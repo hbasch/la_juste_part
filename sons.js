@@ -125,10 +125,14 @@
     draw();
     const st = document.createElement('style');
     st.textContent = '.ljp-mute{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:center;gap:7px;padding:9px 14px 9px 11px;border:2px solid #1c1d20;background:#ffd23f;color:#1c1d20;font:800 13px/1 Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:3px 3px 0 #1c1d20;cursor:pointer}'
-      + '.ljp-mute svg{width:20px;height:20px}.ljp-mute.off{background:#1c1d20;color:#ffd23f;box-shadow:3px 3px 0 #c4001a}'
+      + '.ljp-mute.innav{position:static;margin-left:10px;padding:6px 10px 6px 8px;font-size:12px;box-shadow:2px 2px 0 #c4001a;border-color:#ffd23f}.ljp-mute.innav.off{background:#fff;color:#14228f;border-color:#fff}.ljp-mute svg{width:20px;height:20px}.ljp-mute.off{background:#1c1d20;color:#ffd23f;box-shadow:3px 3px 0 #c4001a}'
       + '.ljp-mute:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1c1d20}.ljp-mute:focus-visible{outline:3px solid #14228f;outline-offset:2px}'
       + '@media(max-width:899px){.ljp-mute{right:auto;left:10px;bottom:10px;padding:10px}.ljp-mute span{display:none}.ljp-mute svg{width:24px;height:24px}body{padding-bottom:64px}}';
-    document.head.appendChild(st); document.body.appendChild(b);
+    document.head.appendChild(st);
+    // sur ordinateur, s'il y a un menu de site, le bouton s'y range (il ne cache rien du jeu)
+    const nav = document.querySelector('[data-mute-slot]') || document.querySelector('.sitenav div');
+    const place = () => { const wide = matchMedia('(min-width:900px)').matches; if(nav && wide){ b.classList.add('innav'); nav.appendChild(b); } else { b.classList.remove('innav'); document.body.appendChild(b); } };
+    place(); matchMedia('(min-width:900px)').addEventListener('change', place);
   }
   if(document.body) muteBtn(); else addEventListener('DOMContentLoaded', muteBtn);
   // débloque l'audio au premier geste (iOS et Android l'exigent)
