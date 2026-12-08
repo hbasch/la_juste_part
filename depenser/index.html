@@ -75,7 +75,7 @@ body{margin:0;background:#cfcabd;color:var(--ink);font:15px/1.4 Archivo,system-u
 .card h1{margin:0;font:900 30px/1.05 Archivo,sans-serif;font-stretch:80%}
 .card p{margin:0}
 .paper{background:var(--paper);padding:12px}
-.paper .rc{padding:0;font-size:18px}
+.paper .rc{padding:0;font-size:clamp(12px,3.9vw,18px)}
 .btn{display:block;width:100%;min-height:52px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer;text-align:center;text-decoration:none;line-height:48px;box-shadow:3px 3px 0 #8a8478}
 .btn.red{background:var(--red);border-color:var(--red)}
 .btn.alt{background:var(--paper);color:var(--ink)}
@@ -127,7 +127,7 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
     <div class="hud">
       <div class="row1"><span id="who">Ta fortune · 1re fortune de France</span><span class="cal"><span id="mo">JANVIER</span><span id="wk">Semaine 0 / 52</span></span></div>
       <div class="fort" id="fort">121 200 000 000 €</div>
-      <div class="delta">Depuis janvier : <span id="dl">0 €</span><span id="opp" class="opp" hidden></span></div>
+      <div class="delta">Depuis le départ : <span id="dl">0 €</span><span id="opp" class="opp" hidden></span></div>
       <div class="timer"><i id="bar"></i></div>
       <div class="gear"><span class="g3" id="upk">Entretien : 0</span></div>
       <div class="months" id="mos" aria-hidden="true"><b>JAN</b><b>FÉV</b><b>MAR</b><b>AVR</b><b>MAI</b><b>JUN</b><b>JUL</b><b>AOÛ</b><b>SEP</b><b>OCT</b><b>NOV</b><b>DÉC</b></div>
@@ -145,7 +145,7 @@ details{font-size:13px}summary{cursor:pointer;font-weight:800}
 <script src="../sons.js"></script>
 <script>
 {
-const R = .04, YEAR = 52, SMIC = 17320;
+const R = .04, YEAR = 52, YEARS = 3, TOTAL = YEAR * YEARS, SMIC = 17320;
 const FORTUNES = [
   {id: 'luxe', rank: '1re fortune de France', sector: 'Luxe', f: 121.2e9},
   {id: 'cosmetiques', rank: '4e fortune de France', sector: 'Cosmétiques', f: 69.7e9},
@@ -161,13 +161,13 @@ const W = 30, pad = (l, r) => l + ' '.repeat(Math.max(1, W - l.length - r.length
 // dl : délai de livraison en semaines (une commande occupe une place du carnet pendant ce temps)
 // up : entretien par an, en part du prix ; net : part réellement payée
 const ITEMS = [
-  {id: 'yacht', n: 'Superyacht', p: 400e6, k: 'd', up: .1, dc: .25, st: 4, rf: 2.5},
-  {id: 'jet', n: 'Jet privé', p: 70e6, k: 'd', up: .05, dc: .2, st: 5, rf: 2},
-  {id: 'orbite', n: 'Voyage en orbite', p: 50e6, k: 'd', st: 2, rf: 4},
+  {id: 'yacht', n: 'Superyacht', p: 400e6, k: 'd', up: .1, dc: .25, st: 12, rf: 1},
+  {id: 'jet', n: 'Jet privé', p: 70e6, k: 'd', up: .05, dc: .2, st: 12, rf: .5},
+  {id: 'orbite', n: 'Voyage en orbite', p: 50e6, k: 'd', st: 3, rf: 2},
   {id: 'heli', n: 'Hélicoptère', p: 15e6, k: 'd', up: .05, dc: .2},
-  {id: 'fete', n: 'Fête géante', p: 10e6, k: 'd', st: 5, rf: 1},
+  {id: 'fete', n: 'Fête géante', p: 10e6, k: 'd'},
   {id: 'car', n: 'Hypercar', p: 3e6, k: 'd', up: .03, dc: .1},
-  {id: 'mecenat', n: 'Don à une fondation', p: 100e6, k: 'd', net: .4, tag: 'Mécénat', hint: '60 % remboursés par l\'État', st: 2, rf: 3},
+  {id: 'mecenat', n: 'Don à une fondation', p: 100e6, k: 'd', net: .4, tag: 'Mécénat', hint: '60 % remboursés par l\'État', st: 6, rf: 1},
   {id: 'tableau', n: 'Tableau de maître', p: 150e6, k: 'p', r: .05},
   {id: 'immeuble', n: 'Immeuble à Paris', p: 200e6, k: 'p'},
   {id: 'chateau', n: 'Château', p: 100e6, k: 'p', up: .02},
@@ -188,7 +188,21 @@ const EVENTS = [
   {w: 38, t: 'auto', title: 'Rebond', txt: 'Après le krach, les marchés rebondissent : +2,5 %.', f: .025},
   {w: 41, t: 'flash', title: 'Offre flash : la fête du siècle', txt: 'Privatiser un château pendant trois jours : 60 M€.', item: {id: 'fete2', v: 'fete', n: 'Fête du siècle', p: 60e6, k: 'd'}, dur: 5},
   {w: 47, t: 'auto', title: 'Baisse des taux', txt: 'La banque centrale baisse ses taux : la Bourse monte, +1,5 %.', f: .015},
-  {w: 50, t: 'auto', title: 'Fin d\'année morose', txt: 'Les marchés finissent l\'année en baisse : −1 %.', f: -.01}
+  {w: 50, t: 'auto', title: 'Fin d\'année morose', txt: 'Les marchés finissent l\'année en baisse : −1 %.', f: -.01},
+  {w: 58, t: 'auto', title: 'Nouvelle année, nouveaux records', txt: 'Ton groupe publie encore des bénéfices record : +2 %.', f: .02},
+  {w: 64, t: 'flash', title: 'Offre flash : jet long-courrier', txt: 'Un jet capable de faire Paris-Sydney sans escale : 90 M€.', item: {id: 'jet2', v: 'jet', n: 'Jet long-courrier', p: 90e6, k: 'd', up: .05, dc: .2}, dur: 6},
+  {w: 72, t: 'auto', title: 'Inflation', txt: 'Les prix montent, les banques centrales s\'inquiètent : la Bourse perd 2 %.', f: -.02},
+  {w: 80, t: 'auto', title: 'Dividende réinvesti', txt: 'Tu réinvestis tes dividendes dans ton groupe : +1 %.', f: .01},
+  {w: 86, t: 'flash', title: 'Offre flash : île des Caraïbes', txt: 'Une île entière est à vendre : 80 M€. Dépense… ou placement ?', item: {id: 'ile2', v: 'ile', n: 'Île des Caraïbes', p: 80e6, k: 'p', up: .05}, dur: 6},
+  {w: 93, t: 'auto', title: 'Scandale chez un concurrent', txt: 'Ton concurrent chute, tes actions en profitent : +1,5 %.', f: .015},
+  {w: 99, t: 'auto', title: 'Correction', txt: 'Les marchés corrigent : −1,5 %.', f: -.015},
+  {w: 108, t: 'auto', title: 'Rumeur de rachat', txt: 'On parle d\'une grosse acquisition : ton action grimpe de 2 %.', f: .02},
+  {w: 114, t: 'flash', title: 'Offre flash : méga-yacht', txt: 'Un chantier livre un méga-yacht de 150 m : 1,4 Md€.', item: {id: 'mega2', v: 'yacht', n: 'Méga-yacht', p: 1.4e9, k: 'd', up: .1, dc: .25}, dur: 6},
+  {w: 122, t: 'auto', title: 'Crise de l\'immobilier', txt: 'L\'immobilier entraîne la Bourse : −2,5 %.', f: -.025},
+  {w: 130, t: 'auto', title: 'Reprise', txt: 'Les marchés repartent : +2 %.', f: .02},
+  {w: 137, t: 'flash', title: 'Offre flash : fête d\'anniversaire', txt: 'Une star privée pour ton anniversaire, sur une île : 40 M€.', item: {id: 'fete3', v: 'fete', n: 'Fête d\'anniversaire', p: 40e6, k: 'd'}, dur: 5},
+  {w: 144, t: 'auto', title: 'Élections', txt: 'Incertitude politique : la Bourse perd 1 %.', f: -.01},
+  {w: 151, t: 'auto', title: 'Rallye de fin d\'année', txt: 'Les marchés finissent en hausse : +1,5 %.', f: .015}
 ];
 const Q = new URLSearchParams(location.search), DEFI = Q.has('defi') ? parseFloat(Q.get('defi').replace(',', '.')) : null;
 let curF = FORTUNES.find(x => x.id === Q.get('p')) || FORTUNES[0];
@@ -304,24 +318,24 @@ function loop(t){
     const up = S.upkeep / YEAR * dt; S.F -= up; S.spent += up; S.upPaid += up;
     while(S.ev < EVENTS.length && S.t >= EVENTS[S.ev].w){ event(EVENTS[S.ev]); S.ev++; }
     if(S.flash && S.t >= S.flash.until){ $('ev').hidden = true; S.flash = null; }
-    if(S.round === 2 && !S.taxed && S.t >= YEAR - .6){
+    if(S.round === 2 && (S.taxed || 0) < YEARS && S.t >= ((S.taxed || 0) + 1) * YEAR - .6){
       const tax = curF.f * .02;
-      S.taxed = true; S.F -= tax; son('impot'); V('tax');
+      S.taxed = (S.taxed || 0) + 1; S.F -= tax; son('impot'); V('tax');
       print('*'.repeat(W), 'red'); print(pad('IMPÔT PLANCHER 2 %', '-' + md(tax)), 'red'); print('*'.repeat(W), 'red');
       say(`<b>Impôt plancher : −${md(tax)}.</b>`);
     }
-    const wk = Math.min(YEAR, Math.floor(S.t));
-    if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `Semaine ${wk} / 52`; if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk}, RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
-    const mo = Math.min(11, Math.floor(S.t / YEAR * 12));
+    const wk = Math.min(TOTAL, Math.floor(S.t)), yr = Math.min(YEARS, Math.floor(S.t / YEAR) + 1);
+    if(wk !== S.wk){ S.wk = wk; $('wk').textContent = `Année ${yr} / ${YEARS} · sem. ${wk - (yr - 1) * YEAR}`; if(wk && wk % YEAR === 0 && wk < TOTAL){ print('='.repeat(W)); print(pad(`FIN DE L'ANNÉE ${wk / YEAR}`, md(S.F))); print('='.repeat(W)); say(`Fin de l'année ${wk / YEAR}. Ta fortune : <b>${md(S.F)}</b> (${S.F > curF.f ? '+' : '−'}${md(S.F - curF.f)} depuis le départ). Encore ${YEARS - wk / YEAR} an${YEARS - wk / YEAR > 1 ? 's' : ''}.`); } if(wk && wk % 4 === 0) print(pad(`SEMAINE ${wk}, RENDEMENT`, '+' + md(S.F * R / 13)), 'fade'); }
+    const mo = Math.min(11, Math.floor((Math.min(S.t, TOTAL - .01) % YEAR) / YEAR * 12));
     if(mo !== S.mo){
       S.mo = mo; const m = $('mo'); m.textContent = MONTHS[mo]; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
       [...$('mos').children].forEach((b, i) => { b.className = i < mo ? 'past' : i === mo ? 'now' : ''; });
     }
-    $('bar').style.width = Math.min(100, S.t / YEAR * 100) + '%';
+    $('bar').style.width = Math.min(100, S.t / TOTAL * 100) + '%';
     $('fort').classList.toggle('down', S.F < before - 1); $('fort').classList.toggle('up', S.F >= before - 1);
     if(D.conn && S.round === 1 && t - (D.lt || 0) > 300){ D.lt = t; D.send({t: 'st', d: (curF.f - S.F) / 1e9}); }
     gauges();
-    if(S.t >= YEAR){ S.run = false; $('ev').hidden = true; end(); }
+    if(S.t >= TOTAL){ S.run = false; $('ev').hidden = true; end(); }
   }
   V('fortune', S.F / curF.f);
   $('fort').textContent = nf(S.F) + ' €';
@@ -334,21 +348,21 @@ function gauges(){
 }
 
 function start(round){
-  const F0 = curF.f, TAX = F0 * .02;
+  const F0 = curF.f;
   Object.assign(S, {round, run: false, t: 0, F: F0}, fresh());
   $('ev').hidden = true; $('stamp').classList.remove('on');
   $('who').innerHTML = `Ta fortune · ${curF.rank}${round === 2 ? '<span class="law">IMPÔT PLANCHER 2 %</span>' : ''}`;
-  $('mo').textContent = MONTHS[0]; $('wk').textContent = 'Semaine 0 / 52'; $('bar').style.width = '0%'; $('fort').classList.remove('up', 'down');
+  $('mo').textContent = MONTHS[0]; $('wk').textContent = `Année 1 / ${YEARS} · sem. 0`; $('bar').style.width = '0%'; $('fort').classList.remove('up', 'down');
   [...$('mos').children].forEach((b, i) => { b.className = i === 0 ? 'now' : ''; });
   $('rc').innerHTML = ''; build(); stockUI(); V('reset'); gauges();
   print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(F0))); print('='.repeat(W));
-  say(round === 1 ? 'Ta pile d\'argent grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette année, <b>la loi s\'applique</b> : impôt plancher de 2 % en fin d\'année.');
+  say(round === 1 ? 'Ta pile d\'argent grandit toute seule : <b>4 % par an</b>, hypothèse prudente. Le trait rouge, c\'est ton niveau du 1er janvier.' : 'Cette fois, <b>la loi s\'applique</b> : impôt plancher de 2 % à la fin de chaque année.');
   const picks = round === 1 ? `<div class="picks" id="picks">${FORTUNES.map(x => `<button type="button" class="pick${x.id === curF.id ? ' on' : ''}" data-id="${x.id}"><b>${x.rank}</b><span>${md(x.f)}</span><small>${x.sector}</small></button>`).join('')}</div>` : '';
-  const rules = `<p class="rules">Hypercars et hélicoptères : <b>à volonté</b>. Les yachts et les jets partent vite, le stock revient toutes les deux à trois semaines. Un yacht <b>se revend</b>, seule sa décote compte. Une fête, elle, part en fumée.</p>`;
+  const rules = `<p class="rules">Tu as <b>3 ans</b>. Clique vite, achète tout ce que tu peux. Un yacht <b>se revend</b> : seule sa décote compte. Une fête, elle, part en fumée.</p>`;
   $('ov').innerHTML = `<div class="card"><a class="small" href="../" style="color:#14228f;font-weight:800">← La Juste Part · tous les jeux</a><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
     ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie (${curF.rank})</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
     ${picks}
-    <p id="intro-p">${round === 1 ? `Choisis une grande fortune de France (ici <b>${md(F0)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. 52 secondes : une seconde, une semaine.` : `Même défi avec ${md(F0)}. Cette fois, l'<b>impôt plancher</b> s'applique : 2 % en fin d'année, soit ${md(TAX)}.`}</p>
+    <p id="intro-p">${round === 1 ? `Choisis une grande fortune de France (ici <b>${md(F0)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en trois ans</b>, sous le trait rouge. 52 secondes : une seconde, une semaine.` : `Même défi avec ${md(F0)}. Cette fois, l'<b>impôt plancher</b> s'applique : 2 % en fin d'année, soit ${md(TAX)}.`}</p>
     ${round === 1 ? rules : ''}
     <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer l\'année' : 'Commencer l\'année avec la loi'}</button>${round === 1 && !D.on ? '<button class="btn alt" id="duel" type="button">Duel en direct avec un ami</button>' : ''}</div>`;
   $('ov').hidden = false;
@@ -358,7 +372,7 @@ function start(round){
     S.F = curF.f; $('who').textContent = `Ta fortune · ${curF.rank}`;
     $('rc').innerHTML = ''; print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(curF.f))); print('='.repeat(W));
     [...$('picks').children].forEach(c => c.classList.toggle('on', c === b));
-    $('intro-p').innerHTML = `Choisis une grande fortune de France (ici <b>${md(curF.f)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en un an</b>, sous le trait rouge. 52 secondes : une seconde, une semaine.`;
+    $('intro-p').innerHTML = `Choisis une grande fortune de France (ici <b>${md(curF.f)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en trois ans</b>, sous le trait rouge. 52 secondes : une seconde, une semaine.`;
   };
   $('go').onclick = () => { if(D.on){ if(!D.host) return; D.send({t: 'go', p: curF.id}); } launch(); };
   if($('duel')) $('duel').onclick = hostDuel;
@@ -368,11 +382,11 @@ function launch(){ $('ov').hidden = true; S.run = true; S.lt = 0; son('depart');
 
 function end(){
   son('cloche');
-  const F0 = curF.f, TAX = F0 * .02;
+  const F0 = curF.f, TAX = F0 * .02 * (S.taxed || 0);
   const d = S.F - F0, richer = d > 0, ys = (S.cnt.yacht || 0) + (S.cnt.mega || 0), need = Math.ceil(F0 * R / 100e6);
   const ysTxt = ys === 1 ? '1 superyacht' : `${ys} superyachts`;
   const lines = [
-    ' '.repeat(7) + 'BILAN DE L\'ANNÉE', '='.repeat(W),
+    ' '.repeat(8) + 'BILAN SUR 3 ANS', '='.repeat(W),
     pad('ACHATS', String(S.n)),
     pad('PERDU', md(S.spent)),
     pad(' DONT ENTRETIEN', md(S.upPaid)),
@@ -381,21 +395,21 @@ function end(){
     pad('PLACÉ (TOUJOURS À TOI)', md(S.placed)),
     S.round === 2 ? pad('IMPÔT PLANCHER', '-' + md(TAX)) : null,
     '-'.repeat(W),
-    pad('FORTUNE AU 31/12', md(S.F)),
+    pad('FORTUNE FINALE', md(S.F)),
     pad(richer ? 'PLUS RICHE' : 'MOINS RICHE', (richer ? '+' : '-') + md(d))
   ].filter(Boolean);
   let verdict;
   if(S.round === 1) verdict = richer
-    ? `Tu as perdu ${md(S.spent)}, ${ans(S.spent)}. Et tu finis l'année <b>plus riche de ${md(d)}</b>. Pour seulement ne pas t'enrichir, il faudrait t'offrir <b>${need} superyachts par an</b> (chacun ne fait perdre que sa décote).`
-    : `Tu passes sous ton niveau de janvier, de ${md(d)}. Mais il t'a fallu ${ysTxt} et ${S.n} achats en un an. Pour seulement ne pas t'enrichir, il faut <b>${need} superyachts par an</b>. Personne ne vit comme ça : en vrai, ces fortunes grossissent.`;
-  else verdict = `Avec l'impôt plancher, tu as payé ${md(TAX)}, et ta fortune est de ${md(S.F)} au 31 décembre. Pour toi, ça ne change presque rien. Pour le pays, c'est 5 à 20 milliards par an : des écoles, des hôpitaux, des trains.`;
+    ? `Tu as perdu ${md(S.spent)}, ${ans(S.spent)}. Et au bout de trois ans, tu es <b>plus riche de ${md(d)}</b>. Pour seulement ne pas t'enrichir, il faudrait t'offrir <b>${need} superyachts par an</b> (chacun ne fait perdre que sa décote).`
+    : `Tu passes sous ton niveau de janvier, de ${md(d)}. Mais il t'a fallu ${ysTxt} et ${S.n} achats en trois ans. Pour seulement ne pas t'enrichir, il faut <b>${need} superyachts par an</b>. Personne ne vit comme ça : en vrai, ces fortunes grossissent.`;
+  else verdict = `Avec l'impôt plancher, tu as payé ${md(TAX)}, et ta fortune est de ${md(S.F)} au bout de trois ans. Pour toi, ça ne change presque rien. Pour le pays, c'est 5 à 20 milliards par an : des écoles, des hôpitaux, des trains.`;
   const sc = (F0 - S.F) / 1e9, prev = best.get(), rec = S.round === 1 && (!isFinite(prev) || sc > prev);
   if(S.round === 1) S.r1 = {F: S.F, d};
   if(rec) best.set(sc);
   if(D.conn && S.round === 1){ D.me = sc; D.send({t: 'end', d: sc}); }
   const beat = S.round === 1 && DEFI !== null && isFinite(DEFI) ? (Math.abs(sc - DEFI) < .005 ? 'Égalité parfaite.' : sc > DEFI ? 'Défi relevé : tu as fait mieux.' : 'Défi perdu : ton ami a fait mieux.') : '';
   const recTxt = rec ? (isFinite(prev) ? 'Nouveau record !' : 'Ton premier record') : isFinite(prev) ? `Ton record : ${fmtSc(prev)}` : '';
-  S.share = `Défi : avec la fortune de la ${curF.rank.toLowerCase()} (${md(F0)}), j'ai essayé de dépenser en un an. Score : ${fmtSc(sc)} (${RANK(sc, S.spent / (F0 * R))}). ${ys ? `Malgré ${ysTxt}. ` : ''}Tu fais mieux ? `;
+  S.share = `Défi : avec la fortune de la ${curF.rank.toLowerCase()} (${md(F0)}), j'ai essayé de dépenser en trois ans. Score : ${fmtSc(sc)} (${RANK(sc, S.spent / (F0 * R * YEARS))}). ${ys ? `Malgré ${ysTxt}. ` : ''}Tu fais mieux ? `;
   S.url = new URL(`?defi=${sc.toFixed(2)}&p=${curF.id}`, location.href).href;
   const cmpHtml = `<div class="cmp">
     <div><span class="k">Sans impôt plancher</span><b class="v">${md(S.F + TAX)}</b><span class="sub">Impôt plancher : 0 €</span></div>
@@ -403,7 +417,7 @@ function end(){
     <div class="foot">Pour toi : il te reste ${md(S.F)} (−2 %)<small>Pour le pays : 5 à 20 Md€ par an</small></div>
   </div>`;
   $('ov').innerHTML = `<div class="card"><h1>${S.round === 2 ? 'Avec l\'impôt plancher.' : richer ? 'Toujours plus riche.' : 'Réussi… à quel prix.'}</h1>
-    ${S.round === 1 ? `<div class="score"><span>Ton score · variation en un an</span><b class="${sc < 0 ? 'bad' : ''}">${fmtSc(sc)}</b><em>${RANK(sc, S.spent / (F0 * R))}</em>${beat ? `<span>${beat}</span>` : ''}${recTxt ? `<span>${recTxt}</span>` : ''}<span id="duelres"></span></div>` : cmpHtml}
+    ${S.round === 1 ? `<div class="score"><span>Ton score · variation en trois ans</span><b class="${sc < 0 ? 'bad' : ''}">${fmtSc(sc)}</b><em>${RANK(sc, S.spent / (F0 * R * YEARS))}</em>${beat ? `<span>${beat}</span>` : ''}${recTxt ? `<span>${recTxt}</span>` : ''}<span id="duelres"></span></div>` : cmpHtml}
     <div class="paper"><div class="rc">${lines.map(l => `<div>${l.replace(/[&<>]/g, '')}</div>`).join('')}</div></div>
     <p>${verdict}</p>
     ${S.round === 1 ? '<button class="btn red" id="sh" type="button">Défier un ami</button><button class="btn" id="r2" type="button">Et avec l\'impôt plancher ?</button>' : '<a class="btn red" href="https://parismanifesto.world/#signer" target="_blank" rel="noopener">Signer le manifeste</a>'}

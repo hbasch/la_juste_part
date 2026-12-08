@@ -400,7 +400,7 @@ function place(kind){
       const d = sea.reduce((m, t) => Math.min(m, Math.hypot(t.position.x - c[0], t.position.z - c[1])), 99);
       if(d > bestD){ bestD = d; best = c; if(d >= 1.8) break; }
     }
-    return best;
+    return bestD < 1.05 ? null : best; // mer pleine : on n'ajoute plus de bateau (évite les superpositions)
   }
   const list = SLOTS[kind] || SLOTS.land, key = SLOTS[kind] ? kind : 'land';
   const k = key === 'land' ? (used.__land = (used.__land || 0) + 1) : u;
@@ -412,16 +412,19 @@ function place(kind){
   }
   // Plus de place au sol : on empile sur un objet du même type
   const same = things.filter(t => t.userData.kind === kind);
-  if(same.length){ const b = same[Math.floor(Math.random() * same.length)]; b.userData.stack = (b.userData.stack || 0) + 1; return [b.position.x, b.position.z, b.userData.y0 + (HGT[kind] || 1.2) * b.userData.stack]; }
-  return [-9.3 + Math.random() * 8.2, -4.4 + Math.random() * 9.5];
+  const low = same.filter(t => (t.userData.stack || 0) < 4 && !t.userData.onTop);
+  if(low.length){ const b = low[Math.floor(Math.random() * low.length)]; b.userData.stack = (b.userData.stack || 0) + 1; return [b.position.x, b.position.z, b.userData.y0 + (HGT[kind] || 1.2) * b.userData.stack]; }
+  return null;
 }
 function spawn(kind){
-  const [x, z, y] = place(kind), g = grp(scene, x, y ?? (kind === 'yacht' ? -.22 : 0), z);
+  if(things.length > 260) return null;
+  const pos = place(kind); if(!pos) return null;
+  const [x, z, y] = pos, g = grp(scene, x, y ?? (kind === 'yacht' ? -.22 : 0), z);
   MAKE[kind](g);
   if(kind === 'yacht') g.rotation.y = (Math.random() - .5) * .9;
   if(kind === 'immeuble' || kind === 'chateau' || kind === 'journal' || kind === 'tableau') g.rotation.y = (Math.random() - .5) * .25;
   g.scale.setScalar(.01);
-  g.userData = Object.assign(g.userData, {kind, born: performance.now(), y0: g.position.y, ph: Math.random() * 6});
+  g.userData = Object.assign(g.userData, {kind, born: performance.now(), y0: g.position.y, ph: Math.random() * 6, onTop: y !== undefined});
   if(things.length > 90) g.traverse(o => { if(o.isMesh) o.castShadow = false; });
   things.push(g);
   return g;
@@ -471,6 +474,7 @@ window.V3 = {
     if(id === 'orbite'){ rocket(); chips(new THREE.Vector3(.1, 0, -3.4)); return; }
     if(id === 'fete'){ fireworks(); chips(new THREE.Vector3(4, 0, 0), 4); return; }
     const g = spawn(id);
+    if(!g){ chips(null, 4); return; }
     chips(g.position, k === 'd' ? 6 : 4, k === 'd' ? P.cash : P.blue, false, k === 'p');
   },
   tax(){ chips(null, 45, P.red, true); },
