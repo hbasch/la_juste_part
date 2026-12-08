@@ -10,7 +10,7 @@
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .15;
-      out = ctx.createGain(); out.gain.value = .55; out.connect(comp); comp.connect(ctx.destination);
+      out = ctx.createGain(); out.gain.value = muted ? 0 : .55; out.connect(comp); comp.connect(ctx.destination);
       setTimeout(load, 0);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -107,6 +107,30 @@
     orbite(){ if(!ok('orbite', 500)) return; noise(0, 1.3, .3, {type: 'lowpass', f: 200, to: 900, a: .15}); tone(55, 0, 1.2, .14, {type: 'sawtooth', lp: 200, a: .15}); },
     mecenat(){ if(!ok('mecenat', 300)) return; bell(1047, .05, .08, .8); }
   };
+  // ---------- bouton « couper le son », injecté sur chaque page qui charge ce fichier ----------
+  let muted = false;
+  try{ muted = localStorage.getItem('ljp-muet') === '1'; }catch(e){}
+  const applyMute = () => { if(out) out.gain.value = muted ? 0 : .55; };
+  function muteBtn(){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ljp-mute';
+    const draw = () => {
+      b.innerHTML = muted
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span>Son coupé</span>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Couper le son</span>';
+      b.setAttribute('aria-pressed', muted ? 'true' : 'false'); b.setAttribute('aria-label', muted ? 'Remettre le son' : 'Couper le son');
+      b.classList.toggle('off', muted);
+    };
+    b.onclick = e => { e.stopPropagation(); muted = !muted; try{ localStorage.setItem('ljp-muet', muted ? '1' : '0'); }catch(err){} applyMute(); draw(); };
+    draw();
+    const st = document.createElement('style');
+    st.textContent = '.ljp-mute{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:center;gap:7px;padding:9px 14px 9px 11px;border:2px solid #1c1d20;background:#ffd23f;color:#1c1d20;font:800 13px/1 Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:3px 3px 0 #1c1d20;cursor:pointer}'
+      + '.ljp-mute svg{width:20px;height:20px}.ljp-mute.off{background:#1c1d20;color:#ffd23f;box-shadow:3px 3px 0 #c4001a}'
+      + '.ljp-mute:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1c1d20}.ljp-mute:focus-visible{outline:3px solid #14228f;outline-offset:2px}'
+      + '@media(max-width:899px){.ljp-mute{right:auto;left:10px;bottom:10px;padding:10px}.ljp-mute span{display:none}.ljp-mute svg{width:24px;height:24px}body{padding-bottom:64px}}';
+    document.head.appendChild(st); document.body.appendChild(b);
+  }
+  if(document.body) muteBtn(); else addEventListener('DOMContentLoaded', muteBtn);
   // débloque l'audio au premier geste (iOS et Android l'exigent)
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => init(), {once: true, passive: true}));
   window.SON = SON;

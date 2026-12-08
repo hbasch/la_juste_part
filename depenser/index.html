@@ -362,9 +362,9 @@ function start(round){
   $('ov').innerHTML = `<div class="card"><a class="small" href="../" style="color:#14228f;font-weight:800">← La Juste Part · tous les jeux</a><h1>${round === 1 ? 'Défi : qui arrivera à dépenser ?' : 'Deuxième année.'}</h1>
     ${round === 1 && DEFI !== null && isFinite(DEFI) ? `<div class="score"><span>On te défie (${curF.rank})</span><b class="${DEFI < 0 ? 'bad' : ''}">${fmtSc(DEFI)}</b><em>Fais mieux.</em></div>` : ''}
     ${picks}
-    <p id="intro-p">${round === 1 ? `Choisis une grande fortune de France (ici <b>${md(F0)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en trois ans</b>, sous le trait rouge. 52 secondes : une seconde, une semaine.` : `Même défi avec ${md(F0)}. Cette fois, l'<b>impôt plancher</b> s'applique : 2 % en fin d'année, soit ${md(TAX)}.`}</p>
+    <p id="intro-p">${round === 1 ? `Choisis une grande fortune de France (ici <b>${md(F0)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en trois ans</b>, sous le trait rouge. Une seconde, une semaine : la partie dure environ 2 min 40.` : `Même défi avec ${md(F0)}. Cette fois, l'<b>impôt plancher</b> s'applique : 2 % en fin d'année, soit ${md(TAX)}.`}</p>
     ${round === 1 ? rules : ''}
-    <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer l\'année' : 'Commencer l\'année avec la loi'}</button>${round === 1 && !D.on ? '<button class="btn alt" id="duel" type="button">Duel en direct avec un ami</button>' : ''}</div>`;
+    <button class="btn red" id="go" type="button">${round === 1 ? 'Commencer' : 'Rejouer avec la loi'}</button>${round === 1 && !D.on ? '<button class="btn alt" id="duel" type="button">Duel en direct avec un ami</button>' : ''}</div>`;
   $('ov').hidden = false;
   if($('picks')) $('picks').onclick = e => {
     const b = e.target.closest('.pick'); if(!b) return;
@@ -372,7 +372,7 @@ function start(round){
     S.F = curF.f; $('who').textContent = `Ta fortune · ${curF.rank}`;
     $('rc').innerHTML = ''; print(' '.repeat(6) + 'RELEVÉ DE FORTUNE'); print(pad('1ER JANVIER', md(curF.f))); print('='.repeat(W));
     [...$('picks').children].forEach(c => c.classList.toggle('on', c === b));
-    $('intro-p').innerHTML = `Choisis une grande fortune de France (ici <b>${md(curF.f)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en trois ans</b>, sous le trait rouge. 52 secondes : une seconde, une semaine.`;
+    $('intro-p').innerHTML = `Choisis une grande fortune de France (ici <b>${md(curF.f)}</b>, qui rapportent tout seuls). Le défi : <b>faire descendre ta fortune le plus bas possible en trois ans</b>, sous le trait rouge. Une seconde, une semaine : la partie dure environ 2 min 40.`;
   };
   $('go').onclick = () => { if(D.on){ if(!D.host) return; D.send({t: 'go', p: curF.id}); } launch(); };
   if($('duel')) $('duel').onclick = hostDuel;
